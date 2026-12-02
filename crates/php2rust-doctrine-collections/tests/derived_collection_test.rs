@@ -5,18 +5,6 @@
 //!
 //! Upstream: doctrine/collections tests/DerivedCollectionTest.php tests/DerivedArrayCollection.php
 
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    reason = "test helpers; a panic is a test failure"
-)]
-#![allow(
-    clippy::doc_markdown,
-    clippy::disallowed_names,
-    reason = "upstream's test, class and field names"
-)]
-#![allow(non_snake_case)]
-
 use php_value::object::StdClass;
 use php_value::{PhpArray, Value};
 use php2rust_doctrine_collections::{ArrayCollection, ArrayCollectionClass, Criteria};
