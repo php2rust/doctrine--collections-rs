@@ -363,16 +363,14 @@ impl ExpressionVisitor for ClosureExpressionVisitor {
     type Output = Result<Walked, Thrown>;
 
     fn walk_comparison(&mut self, comparison: &Comparison) -> Self::Output {
-        ClosureExpressionVisitor::walk_comparison(*self, comparison).map(Walked::Closure)
+        Self::walk_comparison(*self, comparison).map(Walked::Closure)
     }
 
     fn walk_value(&mut self, value: &Value) -> Self::Output {
-        Ok(Walked::Value(ClosureExpressionVisitor::walk_value(
-            *self, value,
-        )))
+        Ok(Walked::Value(Self::walk_value(*self, value)))
     }
 
     fn walk_composite_expression(&mut self, expr: &CompositeExpression) -> Self::Output {
-        ClosureExpressionVisitor::walk_composite_expression(*self, expr).map(Walked::Closure)
+        Self::walk_composite_expression(*self, expr).map(Walked::Closure)
     }
 }

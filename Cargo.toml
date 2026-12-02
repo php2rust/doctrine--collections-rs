@@ -86,6 +86,8 @@ too_long_first_doc_paragraph = "warn"
 redundant_pub_crate = "warn"
 # `const fn` for getters and constructors that can be.
 missing_const_for_fn = "warn"
+# `Self` instead of the type name inside its own impl.
+use_self = "warn"
 
 # Not enabled: exhaustive_enums and exhaustive_structs
 # (#apply-non_exhaustive-to-publicly-exposed-enums). They protect published APIs from

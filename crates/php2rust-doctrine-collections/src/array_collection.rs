@@ -402,96 +402,96 @@ impl<C: ArrayCollectionClass> fmt::Display for ArrayCollection<C> {
 
 impl<C: ArrayCollectionClass> Selectable for ArrayCollection<C> {
     fn matching(&mut self, criteria: &Criteria) -> Result<Box<dyn Collection>, Thrown> {
-        Ok(Box::new(ArrayCollection::matching(self, criteria)?))
+        Ok(Box::new(Self::matching(self, criteria)?))
     }
 }
 
 impl<C: ArrayCollectionClass> ReadableCollection for ArrayCollection<C> {
     fn contains(&mut self, element: &Value) -> Result<bool, Thrown> {
-        Ok(ArrayCollection::contains(self, element))
+        Ok(Self::contains(self, element))
     }
 
     fn is_empty(&mut self) -> Result<bool, Thrown> {
-        Ok(ArrayCollection::is_empty(self))
+        Ok(Self::is_empty(self))
     }
 
     fn contains_key(&mut self, key: &Key) -> Result<bool, Thrown> {
-        Ok(ArrayCollection::contains_key(self, key))
+        Ok(Self::contains_key(self, key))
     }
 
     fn get(&mut self, key: &Key) -> Result<Value, Thrown> {
-        Ok(ArrayCollection::get(self, key))
+        Ok(Self::get(self, key))
     }
 
     fn get_keys(&mut self) -> Result<PhpArray, Thrown> {
-        Ok(ArrayCollection::get_keys(self))
+        Ok(Self::get_keys(self))
     }
 
     fn get_values(&mut self) -> Result<PhpArray, Thrown> {
-        Ok(ArrayCollection::get_values(self))
+        Ok(Self::get_values(self))
     }
 
     fn to_array(&mut self) -> Result<PhpArray, Thrown> {
-        Ok(ArrayCollection::to_array(self))
+        Ok(Self::to_array(self))
     }
 
     fn first(&mut self) -> Result<Value, Thrown> {
-        Ok(ArrayCollection::first(self))
+        Ok(Self::first(self))
     }
 
     fn last(&mut self) -> Result<Value, Thrown> {
-        Ok(ArrayCollection::last(self))
+        Ok(Self::last(self))
     }
 
     fn key(&mut self) -> Result<Option<Key>, Thrown> {
-        Ok(ArrayCollection::key(self))
+        Ok(Self::key(self))
     }
 
     fn current(&mut self) -> Result<Value, Thrown> {
-        Ok(ArrayCollection::current(self))
+        Ok(Self::current(self))
     }
 
     fn next(&mut self) -> Result<Value, Thrown> {
-        Ok(ArrayCollection::next(self))
+        Ok(Self::next(self))
     }
 
     fn slice(&mut self, offset: i64, length: Option<i64>) -> Result<PhpArray, Thrown> {
-        Ok(ArrayCollection::slice(self, offset, length))
+        Ok(Self::slice(self, offset, length))
     }
 
     fn exists(&mut self, p: &mut dyn FnMut(&Key, &Value) -> bool) -> Result<bool, Thrown> {
-        Ok(ArrayCollection::exists(self, p))
+        Ok(Self::exists(self, p))
     }
 
     fn filter(
         &mut self,
         p: &mut dyn FnMut(&Value, &Key) -> bool,
     ) -> Result<Box<dyn Collection>, Thrown> {
-        Ok(Box::new(ArrayCollection::filter(self, p)))
+        Ok(Box::new(Self::filter(self, p)))
     }
 
     fn map(
         &mut self,
         func: &mut dyn FnMut(&Value) -> Value,
     ) -> Result<Box<dyn Collection>, Thrown> {
-        Ok(Box::new(ArrayCollection::map(self, func)))
+        Ok(Box::new(Self::map(self, func)))
     }
 
     fn partition(&mut self, p: &mut dyn FnMut(&Key, &Value) -> bool) -> Result<Partition, Thrown> {
-        let (matches, no_matches) = ArrayCollection::partition(self, p);
+        let (matches, no_matches) = Self::partition(self, p);
         Ok((Box::new(matches), Box::new(no_matches)))
     }
 
     fn for_all(&mut self, p: &mut dyn FnMut(&Key, &Value) -> bool) -> Result<bool, Thrown> {
-        Ok(ArrayCollection::for_all(self, p))
+        Ok(Self::for_all(self, p))
     }
 
     fn index_of(&mut self, element: &Value) -> Result<Option<Key>, Thrown> {
-        Ok(ArrayCollection::index_of(self, element))
+        Ok(Self::index_of(self, element))
     }
 
     fn find_first(&mut self, p: &mut dyn FnMut(&Key, &Value) -> bool) -> Result<Value, Thrown> {
-        Ok(ArrayCollection::find_first(self, p))
+        Ok(Self::find_first(self, p))
     }
 
     fn reduce(
@@ -499,55 +499,55 @@ impl<C: ArrayCollectionClass> ReadableCollection for ArrayCollection<C> {
         func: &mut dyn FnMut(Value, &Value) -> Value,
         initial: Value,
     ) -> Result<Value, Thrown> {
-        Ok(ArrayCollection::reduce(self, func, initial))
+        Ok(Self::reduce(self, func, initial))
     }
 
     fn count(&mut self) -> Result<usize, Thrown> {
-        Ok(ArrayCollection::count(self))
+        Ok(Self::count(self))
     }
 
     fn get_iterator(&mut self) -> Result<PhpArray, Thrown> {
-        Ok(ArrayCollection::get_iterator(self))
+        Ok(Self::get_iterator(self))
     }
 }
 
 impl<C: ArrayCollectionClass> Collection for ArrayCollection<C> {
     fn add(&mut self, element: Value) -> Result<(), Thrown> {
-        ArrayCollection::add(self, element)
+        Self::add(self, element)
     }
 
     fn clear(&mut self) -> Result<(), Thrown> {
-        ArrayCollection::clear(self);
+        Self::clear(self);
         Ok(())
     }
 
     fn remove(&mut self, key: &Key) -> Result<Value, Thrown> {
-        Ok(ArrayCollection::remove(self, key))
+        Ok(Self::remove(self, key))
     }
 
     fn remove_element(&mut self, element: &Value) -> Result<bool, Thrown> {
-        Ok(ArrayCollection::remove_element(self, element))
+        Ok(Self::remove_element(self, element))
     }
 
     fn set(&mut self, key: Key, value: Value) -> Result<(), Thrown> {
-        ArrayCollection::set(self, key, value);
+        Self::set(self, key, value);
         Ok(())
     }
 
     fn offset_exists(&mut self, offset: &Key) -> Result<bool, Thrown> {
-        Ok(ArrayCollection::offset_exists(self, offset))
+        Ok(Self::offset_exists(self, offset))
     }
 
     fn offset_get(&mut self, offset: &Key) -> Result<Value, Thrown> {
-        Ok(ArrayCollection::offset_get(self, offset))
+        Ok(Self::offset_get(self, offset))
     }
 
     fn offset_set(&mut self, offset: Option<Key>, value: Value) -> Result<(), Thrown> {
-        ArrayCollection::offset_set(self, offset, value)
+        Self::offset_set(self, offset, value)
     }
 
     fn offset_unset(&mut self, offset: &Key) -> Result<(), Thrown> {
-        ArrayCollection::offset_unset(self, offset);
+        Self::offset_unset(self, offset);
         Ok(())
     }
 }
