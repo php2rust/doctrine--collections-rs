@@ -18,14 +18,23 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 name = "php2rust-doctrine-collections"
 version = "0.1.0"
 dependencies = [
+ "php2rust-test-support",
  "php2rust-value",
+ "serde_json",
+]
+
+[[package]]
+name = "php2rust-test-support"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=ccd44986cba39f3e277475cf3e906c87dbff5883#ccd44986cba39f3e277475cf3e906c87dbff5883"
+dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=ef5903a32e4c895fc8ce210a7f713f05e75d02c6#ef5903a32e4c895fc8ce210a7f713f05e75d02c6"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=ccd44986cba39f3e277475cf3e906c87dbff5883#ccd44986cba39f3e277475cf3e906c87dbff5883"
 dependencies = [
  "serde_json",
 ]

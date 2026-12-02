@@ -17,6 +17,7 @@ path = "tests/main.rs"
 php-value = { workspace = true }
 
 [dev-dependencies]
+php2rust-test-support = { workspace = true }
 php-value = { workspace = true, features = ["vectors"] }
 serde_json = "1.0.154"
 

@@ -12,22 +12,17 @@
 //!
 //! Upstream: none
 
-use std::sync::OnceLock;
-
 use php_value::vectors::{Outcome, decode, outcome};
 use php_value::{Key, PhpArray, Thrown, Value};
 use php2rust_doctrine_collections::expr::{ClosureExpressionVisitor, Comparison, Expression};
 use php2rust_doctrine_collections::{
     ArrayCollection, Criteria, Direction, ExpressionBuilder, Order, SortDirection,
 };
+use php2rust_test_support::exception::same_class;
 use serde_json::Value as Json;
 
 fn data() -> &'static Json {
-    static DATA: OnceLock<Json> = OnceLock::new();
-    DATA.get_or_init(|| {
-        let text = include_str!("data/doctrine_collections.json");
-        serde_json::from_str(text).unwrap()
-    })
+    php2rust_test_support::vectors!("doctrine_collections.json").unwrap()
 }
 
 fn value(json: &Json) -> Value {
@@ -44,7 +39,7 @@ fn same(expected: &Outcome, actual: &Result<Value, Thrown>) -> bool {
         (Outcome::Value(e), Ok(a)) => e == a,
         (Outcome::Throws { class, message }, Err(thrown)) => {
             let ours = thrown.message.to_string_lossy();
-            *class == thrown.class
+            same_class(class, &thrown.class)
                 && (*message == ours || message.starts_with(&format!("{ours}, called in ")))
         }
         _ => false,
