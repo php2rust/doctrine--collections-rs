@@ -98,7 +98,7 @@ fn string_of(value: &PhpValue) -> Result<Vec<u8>, Thrown> {
 impl ClosureExpressionVisitor {
     /// `new ClosureExpressionVisitor($accessRawFieldValues)`; the argument
     /// is deprecated and a no-op.
-    pub fn new(access_raw_field_values: bool) -> Self {
+    pub const fn new(access_raw_field_values: bool) -> Self {
         Self {
             access_raw_field_values,
         }
@@ -118,13 +118,14 @@ impl ClosureExpressionVisitor {
         }
         match object {
             PhpValue::Array(array) => Ok(array.get(&Key::from(field)).cloned().unwrap_or_default()),
-            PhpValue::Object(o) => match reflection::raw_property(o.as_ref(), field) {
-                Some(value) => value,
-                None => Err(runtime_exception(format!(
-                    "Field \"{field}\" does not exist in class \"{}\"",
-                    o.class()
-                ))),
-            },
+            PhpValue::Object(o) => {
+                reflection::raw_property(o.as_ref(), field).unwrap_or_else(|| {
+                    Err(runtime_exception(format!(
+                        "Field \"{field}\" does not exist in class \"{}\"",
+                        o.class()
+                    )))
+                })
+            }
             other => Err(object_type_error(
                 &format!("{CLASS}::getObjectFieldValue"),
                 "object|array",
@@ -336,7 +337,7 @@ fn require_object(object: &PhpValue, method: &str, line: u32) -> Result<(), Thro
 }
 
 /// `is_scalar($value)`.
-fn is_scalar(value: &PhpValue) -> bool {
+const fn is_scalar(value: &PhpValue) -> bool {
     matches!(
         value,
         PhpValue::Bool(_) | PhpValue::Int(_) | PhpValue::Float(_) | PhpValue::String(_)
@@ -362,16 +363,14 @@ impl ExpressionVisitor for ClosureExpressionVisitor {
     type Output = Result<Walked, Thrown>;
 
     fn walk_comparison(&mut self, comparison: &Comparison) -> Self::Output {
-        ClosureExpressionVisitor::walk_comparison(*self, comparison).map(Walked::Closure)
+        Self::walk_comparison(*self, comparison).map(Walked::Closure)
     }
 
     fn walk_value(&mut self, value: &Value) -> Self::Output {
-        Ok(Walked::Value(ClosureExpressionVisitor::walk_value(
-            *self, value,
-        )))
+        Ok(Walked::Value(Self::walk_value(*self, value)))
     }
 
     fn walk_composite_expression(&mut self, expr: &CompositeExpression) -> Self::Output {
-        ClosureExpressionVisitor::walk_composite_expression(*self, expr).map(Walked::Closure)
+        Self::walk_composite_expression(*self, expr).map(Walked::Closure)
     }
 }

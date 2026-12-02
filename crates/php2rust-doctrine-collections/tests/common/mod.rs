@@ -83,9 +83,8 @@ impl PhpObject for TestObject {
     }
 
     fn properties(&self) -> PhpArray {
-        let fields = self.fields.lock().unwrap();
         let mut properties = PhpArray::new();
-        for (name, value) in FIELDS.iter().zip(fields.iter()) {
+        for (name, value) in FIELDS.iter().zip(self.fields.lock().unwrap().iter()) {
             properties.insert(*name, value.clone());
         }
         properties

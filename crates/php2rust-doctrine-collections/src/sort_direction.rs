@@ -17,7 +17,7 @@ impl SortDirection {
     pub const CLASS: &'static str = "SortDirection";
 
     /// The case name (`->name`).
-    pub fn name(self) -> &'static str {
+    pub const fn name(self) -> &'static str {
         match self {
             Self::Ascending => "Ascending",
             Self::Descending => "Descending",

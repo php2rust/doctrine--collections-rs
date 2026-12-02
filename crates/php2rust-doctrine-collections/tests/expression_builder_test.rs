@@ -9,7 +9,7 @@ use php2rust_doctrine_collections::ExpressionBuilder;
 use php2rust_doctrine_collections::expr::{Comparison, CompositeExpression};
 
 /// `setUp()`.
-fn set_up() -> ExpressionBuilder {
+const fn set_up() -> ExpressionBuilder {
     ExpressionBuilder::new()
 }
 

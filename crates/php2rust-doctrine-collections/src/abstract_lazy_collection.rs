@@ -13,10 +13,11 @@ pub trait DoInitialize: fmt::Debug + Send + Sync {
     -> Result<(), Thrown>;
 }
 
-/// `AbstractLazyCollection`: a collection that loads its elements (into a
-/// wrapped collection) the first time it is used, and then delegates
-/// every method to it. `T` is the extending class, with its
-/// `doInitialize()`.
+/// `AbstractLazyCollection`: a collection that loads its elements the first
+/// time it is used.
+///
+/// The elements go into a wrapped collection, which then gets every method
+/// call. `T` is the extending class, with its `doInitialize()`.
 #[derive(Debug)]
 pub struct AbstractLazyCollection<T: DoInitialize> {
     collection: Option<Box<dyn Collection>>,
@@ -35,12 +36,12 @@ impl<T: DoInitialize> AbstractLazyCollection<T> {
     }
 
     /// The extending class.
-    pub fn class(&self) -> &T {
+    pub const fn class(&self) -> &T {
         &self.class
     }
 
     /// The extending class, to change.
-    pub fn class_mut(&mut self) -> &mut T {
+    pub const fn class_mut(&mut self) -> &mut T {
         &mut self.class
     }
 
@@ -55,7 +56,7 @@ impl<T: DoInitialize> AbstractLazyCollection<T> {
     }
 
     /// `isInitialized()`.
-    pub fn is_initialized(&self) -> bool {
+    pub const fn is_initialized(&self) -> bool {
         self.initialized
     }
 
@@ -82,14 +83,14 @@ impl<T: DoInitialize> AbstractLazyCollection<T> {
     /// `method` on it (PHP's `Error` on a `null` collection).
     fn inner(&mut self, method: &str) -> Result<&mut dyn Collection, Thrown> {
         self.initialize()?;
-        match self.collection.as_deref_mut() {
-            Some(collection) => Ok(collection),
-            None => Err(Thrown::new(
+        let Some(collection) = self.collection.as_deref_mut() else {
+            return Err(Thrown::new(
                 "Error",
                 format!("Call to a member function {method}() on null"),
                 0,
-            )),
-        }
+            ));
+        };
+        Ok(collection)
     }
 }
 

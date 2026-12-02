@@ -20,7 +20,7 @@ impl Value {
     }
 
     /// `getValue()`.
-    pub fn get_value(&self) -> &PhpValue {
+    pub const fn get_value(&self) -> &PhpValue {
         &self.value
     }
 

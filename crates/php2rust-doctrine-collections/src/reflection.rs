@@ -1,5 +1,6 @@
-//! The part of PHP's Reflection API that `ClosureExpressionVisitor` uses:
-//! `new ReflectionClass($object)`, `hasProperty()` up the parent classes,
+//! The part of PHP's Reflection API that `ClosureExpressionVisitor` uses.
+//!
+//! It covers `new ReflectionClass($object)`, `hasProperty()` up the parent classes,
 //! and `ReflectionProperty::getRawValue()`, which reads a property of any
 //! visibility without running its `get` hook.
 //!

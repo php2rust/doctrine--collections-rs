@@ -21,14 +21,14 @@ fn matches(a: &Value, b: &Value, strict: bool) -> bool {
 }
 
 /// `in_array($needle, $haystack, $strict)`.
-pub(crate) fn in_array(needle: &Value, haystack: &PhpArray, strict: bool) -> bool {
+pub fn in_array(needle: &Value, haystack: &PhpArray, strict: bool) -> bool {
     haystack
         .values()
         .any(|value| matches(value, needle, strict))
 }
 
 /// `array_search($needle, $haystack, $strict)`; `None` for `false`.
-pub(crate) fn array_search(needle: &Value, haystack: &PhpArray, strict: bool) -> Option<Key> {
+pub fn array_search(needle: &Value, haystack: &PhpArray, strict: bool) -> Option<Key> {
     haystack
         .iter()
         .find(|(_, value)| matches(value, needle, strict))
@@ -36,7 +36,7 @@ pub(crate) fn array_search(needle: &Value, haystack: &PhpArray, strict: bool) ->
 }
 
 /// `array_slice($array, $offset, $length, true)`.
-pub(crate) fn array_slice(array: &PhpArray, offset: i64, length: Option<i64>) -> PhpArray {
+pub fn array_slice(array: &PhpArray, offset: i64, length: Option<i64>) -> PhpArray {
     let count = i64::try_from(array.len()).unwrap_or(i64::MAX);
     if offset > count {
         return PhpArray::new();
@@ -69,7 +69,7 @@ pub(crate) fn array_slice(array: &PhpArray, offset: i64, length: Option<i64>) ->
 /// merge sort: for a callback that is a consistent order, the result is
 /// PHP's; for one that is not, the comparisons made (and so the order)
 /// can differ from PHP's.
-pub(crate) fn stable_sort<T: Clone>(
+pub fn stable_sort<T: Clone>(
     items: &mut Vec<T>,
     compare: &mut dyn FnMut(&T, &T) -> Result<i64, Thrown>,
 ) -> Result<(), Thrown> {
@@ -100,7 +100,7 @@ pub(crate) fn stable_sort<T: Clone>(
 
 /// `iterator_to_array($value)` (keys preserved, a later key replacing an
 /// earlier one): an array as it is, a `\Traversable` object's pairs.
-pub(crate) fn iterator_to_array(value: &Value) -> Result<PhpArray, Thrown> {
+pub fn iterator_to_array(value: &Value) -> Result<PhpArray, Thrown> {
     match value {
         Value::Array(array) => Ok(array.clone()),
         Value::Object(object) => match object.traverse() {
@@ -141,7 +141,7 @@ fn iterator_to_array_type_error(value: &Value) -> Thrown {
 /// call. Function and class names are not resolved here: a string is
 /// reported as PHP reports an unknown function, a `['Class', 'method']`
 /// array as PHP reports an unknown class.
-pub(crate) fn array_filter_callback(callback: &Value, element: &Value) -> Result<bool, Thrown> {
+pub fn array_filter_callback(callback: &Value, element: &Value) -> Result<bool, Thrown> {
     const PREFIX: &str =
         "array_filter(): Argument #2 ($callback) must be a valid callback or null, ";
     let invalid = |reason: String| Thrown::new("TypeError", format!("{PREFIX}{reason}"), 0);
