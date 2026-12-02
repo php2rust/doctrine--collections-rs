@@ -7,7 +7,7 @@
 
 #![allow(non_snake_case)]
 
-use php_value::{Value, php_array};
+use php_value::{Value, numeric, ops, php_array};
 use php2rust_doctrine_collections::{Collection, Criteria};
 
 use super::{TestObject, assert_equals, k};
@@ -16,7 +16,7 @@ use super::{TestObject, assert_equals, k};
 pub fn is_numeric(value: &Value) -> bool {
     match value {
         Value::Int(_) | Value::Float(_) => true,
-        Value::String(s) => php_value::numeric::numeric_value(s.as_bytes()).is_some(),
+        Value::String(s) => numeric::numeric_value(s.as_bytes()).is_some(),
         _ => false,
     }
 }
@@ -80,7 +80,7 @@ pub fn testMap(set_up: SetUp) {
     collection.add(Value::Int(1)).unwrap();
     collection.add(Value::Int(2)).unwrap();
     let mut res = collection
-        .map(&mut |e| php_value::ops::mul(e, &Value::Int(2)).unwrap())
+        .map(&mut |e| ops::mul(e, &Value::Int(2)).unwrap())
         .unwrap();
     assert_equals(
         &Value::Array(php_array![2, 4]),
@@ -96,10 +96,7 @@ pub fn testReduce(set_up: SetUp) {
     collection.add(Value::Int(4)).unwrap();
 
     let res = collection
-        .reduce(
-            &mut |sum, e| php_value::ops::add(&sum, e).unwrap(),
-            Value::Null,
-        )
+        .reduce(&mut |sum, e| ops::add(&sum, e).unwrap(), Value::Null)
         .unwrap();
     assert_eq!(Value::Int(10), res);
 }

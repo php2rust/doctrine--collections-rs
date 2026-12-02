@@ -5,6 +5,7 @@ use super::{Comparison, CompositeExpression, Expression, Value};
 /// `ExpressionVisitor`: walks an expression tree. PHP's methods return
 /// `mixed`; here each visitor names what it returns (`Output`).
 pub trait ExpressionVisitor {
+    /// What each `walk*()` method returns.
     type Output;
 
     /// `walkComparison($comparison)`.

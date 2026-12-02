@@ -12,6 +12,7 @@ pub struct Value {
 }
 
 impl Value {
+    /// `new Value($value)`.
     pub fn new(value: impl Into<PhpValue>) -> Self {
         Self {
             value: value.into(),

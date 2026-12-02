@@ -4,15 +4,15 @@
 //!
 //! Upstream: doctrine/collections tests/AbstractLazyCollectionTest.php
 
-use crate::common;
-
-use common::collection_test_case;
 use common::collection_test_case::is_numeric;
 use common::{
-    LazyArrayCollection, TestObjectPrivatePropertyOnly, assert_equals, k, lazy_array_collection,
+    LazyArrayCollection, TestObjectPrivatePropertyOnly, assert_equals, collection_test_case, k,
+    lazy_array_collection,
 };
-use php_value::{PhpArray, Value, php_array};
+use php_value::{PhpArray, Value, ops, php_array};
 use php2rust_doctrine_collections::{Collection, Criteria, ReadableCollection, Selectable};
+
+use crate::common;
 
 /// `setUp()`: `new LazyArrayCollection(new ArrayCollection())`.
 fn set_up() -> Box<dyn Collection> {
@@ -207,7 +207,7 @@ fn testMapInitializes() {
     let mut collection = build_collection(php_array![1, 2]);
 
     let mut res = collection
-        .map(&mut |e| php_value::ops::mul(e, &Value::Int(2)).unwrap())
+        .map(&mut |e| ops::mul(e, &Value::Int(2)).unwrap())
         .unwrap();
     assert_equals(
         &Value::Array(php_array![2, 4]),

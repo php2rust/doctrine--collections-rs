@@ -2,15 +2,16 @@
 
 use php_value::Thrown;
 
-use crate::deprecations;
 use crate::expr::{CompositeExpression, Expression};
-use crate::{ExpressionBuilder, Order, SortDirection};
+use crate::{ExpressionBuilder, Order, SortDirection, deprecations};
 
 /// An ordering direction as `orderBy()` takes it: `Order` or
 /// `\SortDirection`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Direction {
+    /// An `Order` case.
     Order(Order),
+    /// A `\SortDirection` case.
     SortDirection(SortDirection),
 }
 

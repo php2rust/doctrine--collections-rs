@@ -3,7 +3,11 @@
 //!
 //! Upstream: doctrine/collections tests/ClosureExpressionVisitorTest.php
 
-use crate::common;
+#[expect(
+    clippy::disallowed_types,
+    reason = "php-value's Object is Arc<dyn PhpObject>: PHP object handles are shared"
+)]
+use std::sync::Arc;
 
 use common::{
     TestObject, TestObjectPrivatePropertyOnly, TestObjectPropertyHook,
@@ -16,7 +20,8 @@ use php2rust_doctrine_collections::ExpressionBuilder;
 use php2rust_doctrine_collections::expr::{
     ClosureExpressionVisitor, Comparison, CompositeExpression,
 };
-use std::sync::Arc;
+
+use crate::common;
 
 const LINK_486: &str = "https://github.com/doctrine/collections/pull/486";
 
@@ -236,6 +241,10 @@ fn testWalkContainsComparison() {
 }
 
 #[test]
+#[expect(
+    clippy::disallowed_types,
+    reason = "php-value's Object is Arc<dyn PhpObject>: PHP object handles are shared"
+)]
 fn testWalkMemberOfComparisonWithObject() {
     let (visitor, builder) = set_up();
     let closure = visitor

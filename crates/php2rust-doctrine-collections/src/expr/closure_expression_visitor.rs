@@ -1,6 +1,10 @@
 //! Upstream: doctrine/collections src/Expr/ClosureExpressionVisitor.php
 
 use std::fmt;
+#[expect(
+    clippy::disallowed_types,
+    reason = "the built closures are cloned and shared, as PHP shares Closure objects"
+)]
 use std::sync::Arc;
 
 use php_value::ops::{compare, to_string};
@@ -12,17 +16,27 @@ use crate::{deprecations, reflection};
 
 /// A closure `walkComparison()` or `walkCompositeExpression()` builds:
 /// whether an element (an object or an array) matches.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the built closures are cloned and shared, as PHP shares Closure objects"
+)]
 pub type Filter = Arc<dyn Fn(&PhpValue) -> Result<bool, Thrown> + Send + Sync>;
 
 /// A closure `sortByField()` builds: PHP's comparison result (`-1`, `0`,
 /// `1`, times the orientation) of two elements.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the built closures are cloned and shared, as PHP shares Closure objects"
+)]
 pub type Comparator = Arc<dyn Fn(&PhpValue, &PhpValue) -> Result<i64, Thrown> + Send + Sync>;
 
 /// What `ClosureExpressionVisitor` returns for a node: a closure for a
 /// comparison or a composite expression, the value itself for a `Value`.
 #[derive(Clone)]
 pub enum Walked {
+    /// The closure for a comparison or a composite expression.
     Closure(Filter),
+    /// The value of a `Value` node.
     Value(PhpValue),
 }
 
@@ -136,6 +150,10 @@ impl ClosureExpressionVisitor {
     /// field `name`; elements whose values are identical (`===`) go to
     /// `next` (or compare equal), others compare by `>` times
     /// `orientation`.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the built closures are cloned and shared, as PHP shares Closure objects"
+    )]
     pub fn sort_by_field(name: &str, orientation: i64, next: Option<Comparator>) -> Comparator {
         let next = next.unwrap_or_else(|| Arc::new(|_: &PhpValue, _: &PhpValue| Ok(0)));
         let name = name.to_owned();
@@ -167,7 +185,15 @@ impl ClosureExpressionVisitor {
 
     /// `walkComparison($comparison)`: the closure for the comparison's
     /// operator; a `RuntimeException` for an unknown operator.
-    pub fn walk_comparison(&self, comparison: &Comparison) -> Result<Filter, Thrown> {
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the built closures are cloned and shared, as PHP shares Closure objects"
+    )]
+    #[expect(
+        clippy::unused_self,
+        reason = "PHP's instance method: callers keep calling it on the builder or visitor"
+    )]
+    pub fn walk_comparison(self, comparison: &Comparison) -> Result<Filter, Thrown> {
         let field = comparison.get_field().to_owned();
         let value = comparison.get_value().get_value().clone();
         let get = move |object: &PhpValue| Self::get_object_field_value(object, &field);
@@ -222,7 +248,11 @@ impl ClosureExpressionVisitor {
     }
 
     /// `walkValue($value)`: the value itself.
-    pub fn walk_value(&self, value: &Value) -> PhpValue {
+    #[expect(
+        clippy::unused_self,
+        reason = "PHP's instance method: callers keep calling it on the builder or visitor"
+    )]
+    pub fn walk_value(self, value: &Value) -> PhpValue {
         value.get_value().clone()
     }
 
@@ -230,10 +260,10 @@ impl ClosureExpressionVisitor {
     /// `AND`, `OR` or `NOT`; a `RuntimeException` for another type. The
     /// joined closures take objects only (`object $object`): an array is
     /// a `TypeError`.
-    pub fn walk_composite_expression(&self, expr: &CompositeExpression) -> Result<Filter, Thrown> {
+    pub fn walk_composite_expression(self, expr: &CompositeExpression) -> Result<Filter, Thrown> {
         let mut expression_list = Vec::new();
         for child in expr.get_expression_list() {
-            let mut visitor = *self;
+            let mut visitor = self;
             expression_list.push(visitor.dispatch(child)?);
         }
         match expr.get_type() {
@@ -244,6 +274,10 @@ impl ClosureExpressionVisitor {
         }
     }
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the built closures are cloned and shared, as PHP shares Closure objects"
+    )]
     fn and_expressions(expressions: Vec<Walked>) -> Filter {
         Arc::new(move |object| {
             require_object(object, "andExpressions", 183)?;
@@ -256,6 +290,10 @@ impl ClosureExpressionVisitor {
         })
     }
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the built closures are cloned and shared, as PHP shares Closure objects"
+    )]
     fn or_expressions(expressions: Vec<Walked>) -> Filter {
         Arc::new(move |object| {
             require_object(object, "orExpressions", 196)?;
@@ -268,6 +306,10 @@ impl ClosureExpressionVisitor {
         })
     }
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the built closures are cloned and shared, as PHP shares Closure objects"
+    )]
     fn not_expression(expressions: Vec<Walked>) -> Filter {
         Arc::new(move |object| {
             require_object(object, "notExpression", 209)?;
@@ -320,16 +362,16 @@ impl ExpressionVisitor for ClosureExpressionVisitor {
     type Output = Result<Walked, Thrown>;
 
     fn walk_comparison(&mut self, comparison: &Comparison) -> Self::Output {
-        ClosureExpressionVisitor::walk_comparison(self, comparison).map(Walked::Closure)
+        ClosureExpressionVisitor::walk_comparison(*self, comparison).map(Walked::Closure)
     }
 
     fn walk_value(&mut self, value: &Value) -> Self::Output {
         Ok(Walked::Value(ClosureExpressionVisitor::walk_value(
-            self, value,
+            *self, value,
         )))
     }
 
     fn walk_composite_expression(&mut self, expr: &CompositeExpression) -> Self::Output {
-        ClosureExpressionVisitor::walk_composite_expression(self, expr).map(Walked::Closure)
+        ClosureExpressionVisitor::walk_composite_expression(*self, expr).map(Walked::Closure)
     }
 }

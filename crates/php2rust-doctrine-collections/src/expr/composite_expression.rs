@@ -12,8 +12,11 @@ pub struct CompositeExpression {
 }
 
 impl CompositeExpression {
+    /// All child expressions match.
     pub const TYPE_AND: &'static str = "AND";
+    /// Any child expression matches.
     pub const TYPE_OR: &'static str = "OR";
+    /// The one child expression does not match.
     pub const TYPE_NOT: &'static str = "NOT";
 
     /// `new CompositeExpression($type, $expressions)`: a `RuntimeException`

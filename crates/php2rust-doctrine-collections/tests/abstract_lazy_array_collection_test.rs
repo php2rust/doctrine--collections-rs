@@ -4,12 +4,11 @@
 //!
 //! Upstream: doctrine/collections tests/AbstractLazyArrayCollectionTest.php
 
-use crate::common;
-
-use common::array_collection_test_case;
-use common::lazy_array_collection;
+use common::{array_collection_test_case, lazy_array_collection};
 use php_value::{PhpArray, php_array};
 use php2rust_doctrine_collections::{Collection, ReadableCollection};
+
+use crate::common;
 
 /// `buildCollection($elements)`.
 fn build_collection(elements: PhpArray) -> Box<dyn Collection> {

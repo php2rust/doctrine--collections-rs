@@ -41,6 +41,10 @@ fn read<T: RawProperties>(object: &dyn PhpObject, name: &str) -> Option<Result<V
 
 /// Makes the properties of `T` readable through [`RawProperties`].
 /// Registering a class again does nothing.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the lock guards a Vec push and lookup, which a panic cannot leave half-done; the registry must keep working"
+)]
 pub fn register_raw_properties<T: RawProperties>() {
     let id = TypeId::of::<T>();
     let mut registry = REGISTRY.write().unwrap_or_else(PoisonError::into_inner);
@@ -51,6 +55,10 @@ pub fn register_raw_properties<T: RawProperties>() {
 
 /// The raw value of the property `name` of `object` as reflection reads
 /// it; `None` when its class (and parents) have no such property.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the lock guards a Vec push and lookup, which a panic cannot leave half-done; the registry must keep working"
+)]
 pub fn raw_property(object: &dyn PhpObject, name: &str) -> Option<Result<Value, Thrown>> {
     let id = (object as &dyn Any).type_id();
     let reader = REGISTRY

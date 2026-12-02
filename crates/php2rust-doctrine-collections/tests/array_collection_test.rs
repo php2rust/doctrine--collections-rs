@@ -5,12 +5,13 @@
 //!
 //! Upstream: doctrine/collections tests/ArrayCollectionTest.php
 
-use crate::common;
-
 use common::array_collection_test_case;
+use php_value::constants::Registry;
 use php_value::serialize::{Classes, serialize, unserialize};
 use php_value::{PhpArray, Value};
 use php2rust_doctrine_collections::{ArrayCollection, Collection};
+
+use crate::common;
 
 /// `buildCollection($elements)`.
 fn build_collection(elements: PhpArray) -> Box<dyn Collection> {
@@ -149,7 +150,7 @@ fn testUnserializeEmptyArrayCollection() {
     let data = unserialize(
         serialize_collection.as_bytes(),
         &Classes::new(),
-        &php_value::constants::Registry::default(),
+        &Registry::default(),
     )
     .unwrap();
     let mut unserialize_collection = ArrayCollection::default();

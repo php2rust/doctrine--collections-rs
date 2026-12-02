@@ -7,9 +7,10 @@
 
 #![allow(deprecated)]
 
-use php2rust_doctrine_collections::deprecations;
 use php2rust_doctrine_collections::expr::{Comparison, CompositeExpression, Expression};
-use php2rust_doctrine_collections::{Criteria, Direction, ExpressionBuilder, Order, SortDirection};
+use php2rust_doctrine_collections::{
+    Criteria, Direction, ExpressionBuilder, Order, SortDirection, deprecations,
+};
 
 const LINK_486: &str = "https://github.com/doctrine/collections/pull/486";
 
