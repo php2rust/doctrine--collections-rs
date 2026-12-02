@@ -82,6 +82,8 @@ significant_drop_tightening = "warn"
 option_if_let_else = "warn"
 # A short first doc paragraph (the summary line).
 too_long_first_doc_paragraph = "warn"
+# Plain `pub` inside private modules.
+redundant_pub_crate = "warn"
 
 # Not enabled: exhaustive_enums and exhaustive_structs
 # (#apply-non_exhaustive-to-publicly-exposed-enums). They protect published APIs from
