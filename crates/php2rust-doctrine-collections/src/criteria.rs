@@ -9,7 +9,9 @@ use crate::{ExpressionBuilder, Order, SortDirection, deprecations};
 /// `\SortDirection`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Direction {
+    /// An `Order` case.
     Order(Order),
+    /// A `\SortDirection` case.
     SortDirection(SortDirection),
 }
 

@@ -5,6 +5,8 @@
 //!
 //! Upstream: none
 
+use std::{mem, slice};
+
 use php_value::compare::loose_equals;
 use php_value::object::Closure;
 use php_value::{Key, PhpArray, Thrown, Value};
@@ -75,7 +77,7 @@ pub(crate) fn stable_sort<T: Clone>(
         return Ok(());
     }
     let right = items.split_off(items.len() / 2);
-    let mut left = std::mem::take(items);
+    let mut left = mem::take(items);
     let mut right = right;
     stable_sort(&mut left, compare)?;
     stable_sort(&mut right, compare)?;
@@ -147,9 +149,9 @@ pub(crate) fn array_filter_callback(callback: &Value, element: &Value) -> Result
         Value::Null => Ok(element.is_truthy()),
         Value::Object(object) => {
             if let Some(closure) = object.downcast_ref::<Closure>() {
-                return Ok(closure.call(std::slice::from_ref(element)).is_truthy());
+                return Ok(closure.call(slice::from_ref(element)).is_truthy());
             }
-            match object.call_method("__invoke", std::slice::from_ref(element)) {
+            match object.call_method("__invoke", slice::from_ref(element)) {
                 Some(result) => Ok(result?.is_truthy()),
                 None => Err(invalid("no array or string given".to_owned())),
             }
@@ -181,7 +183,7 @@ pub(crate) fn array_filter_callback(callback: &Value, element: &Value) -> Result
             let name = method.to_string_lossy();
             match target {
                 Value::Object(object) => {
-                    match object.call_method(&name, std::slice::from_ref(element)) {
+                    match object.call_method(&name, slice::from_ref(element)) {
                         Some(result) => Ok(result?.is_truthy()),
                         None => Err(invalid(format!(
                             "class {} does not have a method \"{name}\"",

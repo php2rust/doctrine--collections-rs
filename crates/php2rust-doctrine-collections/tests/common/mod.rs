@@ -18,9 +18,10 @@
 pub mod array_collection_test_case;
 pub mod collection_test_case;
 
+use std::fmt;
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value};
+use php_value::{Key, PhpArray, PhpObject, Thrown, Value, vectors};
 use php2rust_doctrine_collections::reflection::{RawProperties, register_raw_properties};
 use php2rust_doctrine_collections::{
     AbstractLazyCollection, ArrayCollection, Collection, DoInitialize, deprecations,
@@ -39,6 +40,10 @@ impl TestObject {
     pub const CLASS: &'static str = "Doctrine\\Tests\\Common\\Collections\\TestObject";
 
     /// `new TestObject($foo, $bar)`.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "php-value's Object is Arc<dyn PhpObject>: PHP object handles are shared"
+    )]
     pub fn new(foo: impl Into<Value>, bar: impl Into<Value>) -> Arc<Self> {
         Arc::new(Self {
             fields: Mutex::new([foo.into(), bar.into(), Value::Null, Value::Null]),
@@ -126,6 +131,10 @@ impl TestObjectPrivatePropertyOnly {
         "Doctrine\\Tests\\Common\\Collections\\TestObjectPrivatePropertyOnly";
 
     /// `new TestObjectPrivatePropertyOnly($fooBar)` as a value.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "php-value's Object is Arc<dyn PhpObject>: PHP object handles are shared"
+    )]
     pub fn object(foo_bar: impl Into<Value>) -> Value {
         register_raw_properties::<Self>();
         Value::Object(Arc::new(Self {
@@ -161,6 +170,10 @@ impl TestObjectWithPrivatePropertyInParentClass {
     pub const CLASS: &'static str =
         "Doctrine\\Tests\\Common\\Collections\\TestObjectWithPrivatePropertyInParentClass";
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "php-value's Object is Arc<dyn PhpObject>: PHP object handles are shared"
+    )]
     pub fn object(foo_bar: impl Into<Value>) -> Value {
         register_raw_properties::<Self>();
         Value::Object(Arc::new(Self {
@@ -201,6 +214,10 @@ pub struct TestObjectPropertyHook {
 impl TestObjectPropertyHook {
     pub const CLASS: &'static str = "Doctrine\\Tests\\Common\\Collections\\TestObjectPropertyHook";
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "php-value's Object is Arc<dyn PhpObject>: PHP object handles are shared"
+    )]
     pub fn new() -> Arc<Self> {
         register_raw_properties::<Self>();
         Arc::new(Self::default())
@@ -267,17 +284,13 @@ pub fn k(key: impl Into<Key>) -> Key {
 /// PHPUnit's `assertEquals()`.
 pub fn assert_equals(expected: &Value, actual: &Value) {
     assert!(
-        php_value::vectors::phpunit_equals(expected, actual),
+        vectors::phpunit_equals(expected, actual),
         "Failed asserting that {actual:?} matches expected {expected:?}."
     );
 }
 
 /// `expectException($class)` with `expectExceptionMessage($message)`.
-pub fn assert_thrown<T: std::fmt::Debug>(
-    result: Result<T, Thrown>,
-    class: &str,
-    message: Option<&str>,
-) {
+pub fn assert_thrown<T: fmt::Debug>(result: Result<T, Thrown>, class: &str, message: Option<&str>) {
     let error = result.expect_err("Failed asserting that exception is thrown");
     assert_eq!(error.class, class);
     if let Some(message) = message {

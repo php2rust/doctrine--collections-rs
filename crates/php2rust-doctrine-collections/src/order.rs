@@ -5,7 +5,9 @@ use php_value::{PhpString, Thrown};
 /// `Order`, a string-backed enum.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Order {
+    /// `Order::Ascending` (`'ASC'`).
     Ascending,
+    /// `Order::Descending` (`'DESC'`).
     Descending,
 }
 

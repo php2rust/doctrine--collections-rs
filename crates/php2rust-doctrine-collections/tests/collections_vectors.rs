@@ -14,7 +14,7 @@
 
 use php_value::vectors::{Outcome, decode, outcome};
 use php_value::{Key, PhpArray, Thrown, Value};
-use php2rust_doctrine_collections::expr::{ClosureExpressionVisitor, Comparison, Expression};
+use php2rust_doctrine_collections::expr::{self, ClosureExpressionVisitor, Comparison, Expression};
 use php2rust_doctrine_collections::{
     ArrayCollection, Criteria, Direction, ExpressionBuilder, Order, SortDirection,
 };
@@ -200,7 +200,7 @@ fn callable_criteria() {
             php_value::php_array![0]
         ];
         let criteria = Criteria::new(
-            Some(php2rust_doctrine_collections::expr::Value::new(callback.clone()).into()),
+            Some(expr::Value::new(callback.clone()).into()),
             None,
             0,
             None,

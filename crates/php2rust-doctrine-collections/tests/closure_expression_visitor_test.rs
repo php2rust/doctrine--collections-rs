@@ -3,6 +3,10 @@
 //!
 //! Upstream: doctrine/collections tests/ClosureExpressionVisitorTest.php
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "php-value's Object is Arc<dyn PhpObject>: PHP object handles are shared"
+)]
 use std::sync::Arc;
 
 use common::{
@@ -237,6 +241,10 @@ fn testWalkContainsComparison() {
 }
 
 #[test]
+#[expect(
+    clippy::disallowed_types,
+    reason = "php-value's Object is Arc<dyn PhpObject>: PHP object handles are shared"
+)]
 fn testWalkMemberOfComparisonWithObject() {
     let (visitor, builder) = set_up();
     let closure = visitor

@@ -21,8 +21,11 @@ pub use value::Value;
 /// `CompositeExpression` and `Value`, and those are the cases here.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expression {
+    /// A `Comparison`.
     Comparison(Comparison),
+    /// A `CompositeExpression`.
     Composite(CompositeExpression),
+    /// A `Value`.
     Value(Value),
 }
 

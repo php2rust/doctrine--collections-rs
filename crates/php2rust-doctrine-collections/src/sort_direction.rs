@@ -6,7 +6,9 @@
 /// `\SortDirection`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SortDirection {
+    /// `SortDirection::Ascending`.
     Ascending,
+    /// `SortDirection::Descending`.
     Descending,
 }
 
