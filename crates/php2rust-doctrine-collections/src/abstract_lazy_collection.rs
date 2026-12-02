@@ -13,10 +13,11 @@ pub trait DoInitialize: fmt::Debug + Send + Sync {
     -> Result<(), Thrown>;
 }
 
-/// `AbstractLazyCollection`: a collection that loads its elements (into a
-/// wrapped collection) the first time it is used, and then delegates
-/// every method to it. `T` is the extending class, with its
-/// `doInitialize()`.
+/// `AbstractLazyCollection`: a collection that loads its elements the first
+/// time it is used.
+///
+/// The elements go into a wrapped collection, which then gets every method
+/// call. `T` is the extending class, with its `doInitialize()`.
 #[derive(Debug)]
 pub struct AbstractLazyCollection<T: DoInitialize> {
     collection: Option<Box<dyn Collection>>,

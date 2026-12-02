@@ -9,9 +9,10 @@ use crate::expr::{ClosureExpressionVisitor, ExpressionVisitor};
 use crate::php::{array_search, array_slice, in_array, stable_sort};
 use crate::{Collection, Criteria, Partition, ReadableCollection, Selectable, SortDirection};
 
-/// What a class extending `ArrayCollection` keeps, so that
-/// `createFrom()` (`new static(...)`) builds the same class: the methods
-/// that make a new collection (`map()`, `filter()`, `partition()`,
+/// What a class extending `ArrayCollection` keeps.
+///
+/// `createFrom()` (`new static(...)`) builds the same class with it: the
+/// methods that make a new collection (`map()`, `filter()`, `partition()`,
 /// `matching()`) give it a clone of the original's. `()` is
 /// `ArrayCollection` itself.
 pub trait ArrayCollectionClass: Clone + fmt::Debug + Send + Sync + 'static {}
