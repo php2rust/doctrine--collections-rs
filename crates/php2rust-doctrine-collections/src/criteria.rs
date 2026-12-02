@@ -2,9 +2,8 @@
 
 use php_value::Thrown;
 
-use crate::deprecations;
 use crate::expr::{CompositeExpression, Expression};
-use crate::{ExpressionBuilder, Order, SortDirection};
+use crate::{ExpressionBuilder, Order, SortDirection, deprecations};
 
 /// An ordering direction as `orderBy()` takes it: `Order` or
 /// `\SortDirection`.

@@ -4,14 +4,15 @@
 //!
 //! Upstream: doctrine/collections tests/CollectionTest.php
 
-use crate::common;
-
-use common::collection_test_case;
-use common::{TestObject, TestObjectPrivatePropertyOnly, assert_equals, foo_of, k};
+use common::{
+    TestObject, TestObjectPrivatePropertyOnly, assert_equals, collection_test_case, foo_of, k,
+};
 use php_value::object::Closure;
 use php_value::{Value, php_array};
 use php2rust_doctrine_collections::expr::Value as ValueExpression;
 use php2rust_doctrine_collections::{ArrayCollection, Collection, Criteria, Order, SortDirection};
+
+use crate::common;
 
 /// `setUp()`: `new ArrayCollection()`.
 fn set_up() -> Box<dyn Collection> {

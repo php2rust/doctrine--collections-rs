@@ -3,7 +3,7 @@
 //!
 //! Upstream: doctrine/collections tests/ClosureExpressionVisitorTest.php
 
-use crate::common;
+use std::sync::Arc;
 
 use common::{
     TestObject, TestObjectPrivatePropertyOnly, TestObjectPropertyHook,
@@ -16,7 +16,8 @@ use php2rust_doctrine_collections::ExpressionBuilder;
 use php2rust_doctrine_collections::expr::{
     ClosureExpressionVisitor, Comparison, CompositeExpression,
 };
-use std::sync::Arc;
+
+use crate::common;
 
 const LINK_486: &str = "https://github.com/doctrine/collections/pull/486";
 
