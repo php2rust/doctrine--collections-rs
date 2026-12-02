@@ -78,6 +78,8 @@ missing_panics_doc = "warn"
 useless_let_if_seq = "warn"
 # Release a lock guard (or other significant `Drop`) as soon as it is done.
 significant_drop_tightening = "warn"
+# `ok_or_else` / `unwrap_or_else` / `let else` over a two-armed `match` on an `Option`.
+option_if_let_else = "warn"
 
 # Not enabled: exhaustive_enums and exhaustive_structs
 # (#apply-non_exhaustive-to-publicly-exposed-enums). They protect published APIs from

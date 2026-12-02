@@ -82,14 +82,13 @@ impl<T: DoInitialize> AbstractLazyCollection<T> {
     /// `method` on it (PHP's `Error` on a `null` collection).
     fn inner(&mut self, method: &str) -> Result<&mut dyn Collection, Thrown> {
         self.initialize()?;
-        match self.collection.as_deref_mut() {
-            Some(collection) => Ok(collection),
-            None => Err(Thrown::new(
+        self.collection.as_deref_mut().ok_or_else(|| {
+            Thrown::new(
                 "Error",
                 format!("Call to a member function {method}() on null"),
                 0,
-            )),
-        }
+            )
+        })
     }
 }
 

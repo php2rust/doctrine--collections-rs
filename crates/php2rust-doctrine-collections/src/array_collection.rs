@@ -161,13 +161,11 @@ impl<C: ArrayCollectionClass> ArrayCollection<C> {
     /// `removeElement($element)`: removes the first element identical to
     /// it.
     pub fn remove_element(&mut self, element: &Value) -> bool {
-        match array_search(element, &self.elements, true) {
-            Some(key) => {
-                self.unset(&key);
-                true
-            }
-            None => false,
-        }
+        let Some(key) = array_search(element, &self.elements, true) else {
+            return false;
+        };
+        self.unset(&key);
+        true
     }
 
     /// `offsetExists($offset)`.

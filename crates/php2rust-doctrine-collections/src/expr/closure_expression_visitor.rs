@@ -118,13 +118,14 @@ impl ClosureExpressionVisitor {
         }
         match object {
             PhpValue::Array(array) => Ok(array.get(&Key::from(field)).cloned().unwrap_or_default()),
-            PhpValue::Object(o) => match reflection::raw_property(o.as_ref(), field) {
-                Some(value) => value,
-                None => Err(runtime_exception(format!(
-                    "Field \"{field}\" does not exist in class \"{}\"",
-                    o.class()
-                ))),
-            },
+            PhpValue::Object(o) => {
+                reflection::raw_property(o.as_ref(), field).unwrap_or_else(|| {
+                    Err(runtime_exception(format!(
+                        "Field \"{field}\" does not exist in class \"{}\"",
+                        o.class()
+                    )))
+                })
+            }
             other => Err(object_type_error(
                 &format!("{CLASS}::getObjectFieldValue"),
                 "object|array",
