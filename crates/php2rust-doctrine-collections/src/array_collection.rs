@@ -333,20 +333,18 @@ impl<C: ArrayCollectionClass> ArrayCollection<C> {
     /// results (when either is positive). Fails where a filter or
     /// comparator throws.
     pub fn matching(&self, criteria: &Criteria) -> Result<Self, Thrown> {
-        let mut filtered = self.elements.clone();
-        let mut pointer = self.pointer;
-
-        if let Some(expr) = criteria.get_where_expression() {
+        let (mut filtered, mut pointer) = if let Some(expr) = criteria.get_where_expression() {
             let filter = ClosureExpressionVisitor::default().dispatch(expr)?;
             let mut kept = PhpArray::new();
-            for (key, element) in filtered.iter() {
+            for (key, element) in self.elements.iter() {
                 if filter.accepts(element)? {
                     kept.insert(key.clone(), element.clone());
                 }
             }
-            filtered = kept;
-            pointer = 0;
-        }
+            (kept, 0)
+        } else {
+            (self.elements.clone(), self.pointer)
+        };
 
         let orderings = criteria.get_orderings();
         if !orderings.is_empty() {
