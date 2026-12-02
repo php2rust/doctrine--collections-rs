@@ -36,12 +36,12 @@ impl<T: DoInitialize> AbstractLazyCollection<T> {
     }
 
     /// The extending class.
-    pub fn class(&self) -> &T {
+    pub const fn class(&self) -> &T {
         &self.class
     }
 
     /// The extending class, to change.
-    pub fn class_mut(&mut self) -> &mut T {
+    pub const fn class_mut(&mut self) -> &mut T {
         &mut self.class
     }
 
@@ -56,7 +56,7 @@ impl<T: DoInitialize> AbstractLazyCollection<T> {
     }
 
     /// `isInitialized()`.
-    pub fn is_initialized(&self) -> bool {
+    pub const fn is_initialized(&self) -> bool {
         self.initialized
     }
 

@@ -19,7 +19,7 @@ impl Order {
     pub const CASES: [Self; 2] = [Self::Ascending, Self::Descending];
 
     /// The case name (`->name`).
-    pub fn name(self) -> &'static str {
+    pub const fn name(self) -> &'static str {
         match self {
             Self::Ascending => "Ascending",
             Self::Descending => "Descending",
@@ -27,7 +27,7 @@ impl Order {
     }
 
     /// The backing value (`->value`): `ASC` or `DESC`.
-    pub fn value(self) -> &'static str {
+    pub const fn value(self) -> &'static str {
         match self {
             Self::Ascending => "ASC",
             Self::Descending => "DESC",

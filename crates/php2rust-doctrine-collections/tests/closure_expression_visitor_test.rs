@@ -26,7 +26,7 @@ use crate::common;
 const LINK_486: &str = "https://github.com/doctrine/collections/pull/486";
 
 /// `setUp()`.
-fn set_up() -> (ClosureExpressionVisitor, ExpressionBuilder) {
+const fn set_up() -> (ClosureExpressionVisitor, ExpressionBuilder) {
     (
         ClosureExpressionVisitor::new(true),
         ExpressionBuilder::new(),

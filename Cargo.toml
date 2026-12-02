@@ -84,6 +84,8 @@ option_if_let_else = "warn"
 too_long_first_doc_paragraph = "warn"
 # Plain `pub` inside private modules.
 redundant_pub_crate = "warn"
+# `const fn` for getters and constructors that can be.
+missing_const_for_fn = "warn"
 
 # Not enabled: exhaustive_enums and exhaustive_structs
 # (#apply-non_exhaustive-to-publicly-exposed-enums). They protect published APIs from

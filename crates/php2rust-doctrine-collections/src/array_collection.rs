@@ -90,7 +90,7 @@ impl<C: ArrayCollectionClass> ArrayCollection<C> {
     }
 
     /// What the extending class keeps.
-    pub fn class(&self) -> &C {
+    pub const fn class(&self) -> &C {
         &self.class
     }
 

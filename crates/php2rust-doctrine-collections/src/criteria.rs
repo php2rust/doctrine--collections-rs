@@ -29,7 +29,7 @@ impl From<SortDirection> for Direction {
 
 impl Direction {
     /// The direction as a `\SortDirection` (`getOrderings()`).
-    pub fn sort_direction(self) -> SortDirection {
+    pub const fn sort_direction(self) -> SortDirection {
         match self {
             Self::Order(Order::Ascending) => SortDirection::Ascending,
             Self::Order(Order::Descending) => SortDirection::Descending,
@@ -38,7 +38,7 @@ impl Direction {
     }
 
     /// The direction as an `Order` (the deprecated `orderings()`).
-    pub fn order(self) -> Order {
+    pub const fn order(self) -> Order {
         match self {
             Self::SortDirection(SortDirection::Ascending) => Order::Ascending,
             Self::SortDirection(SortDirection::Descending) => Order::Descending,
@@ -79,7 +79,7 @@ impl Criteria {
     }
 
     /// `Criteria::expr()`: the expression builder.
-    pub fn expr() -> ExpressionBuilder {
+    pub const fn expr() -> ExpressionBuilder {
         ExpressionBuilder
     }
 
@@ -151,7 +151,7 @@ impl Criteria {
     }
 
     /// `getWhereExpression()`.
-    pub fn get_where_expression(&self) -> Option<&Expression> {
+    pub const fn get_where_expression(&self) -> Option<&Expression> {
         self.expression.as_ref()
     }
 
@@ -191,23 +191,23 @@ impl Criteria {
     }
 
     /// `getFirstResult()`.
-    pub fn get_first_result(&self) -> Option<i64> {
+    pub const fn get_first_result(&self) -> Option<i64> {
         self.first_result
     }
 
     /// `setFirstResult($firstResult)`.
-    pub fn set_first_result(&mut self, first_result: i64) -> &mut Self {
+    pub const fn set_first_result(&mut self, first_result: i64) -> &mut Self {
         self.first_result = Some(first_result);
         self
     }
 
     /// `getMaxResults()`.
-    pub fn get_max_results(&self) -> Option<i64> {
+    pub const fn get_max_results(&self) -> Option<i64> {
         self.max_results
     }
 
     /// `setMaxResults($maxResults)`.
-    pub fn set_max_results(&mut self, max_results: Option<i64>) -> &mut Self {
+    pub const fn set_max_results(&mut self, max_results: Option<i64>) -> &mut Self {
         self.max_results = max_results;
         self
     }

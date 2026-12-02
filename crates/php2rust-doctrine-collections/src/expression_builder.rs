@@ -14,7 +14,7 @@ pub struct ExpressionBuilder;
 )]
 impl ExpressionBuilder {
     /// `new ExpressionBuilder()`.
-    pub fn new() -> Self {
+    pub const fn new() -> Self {
         Self
     }
 

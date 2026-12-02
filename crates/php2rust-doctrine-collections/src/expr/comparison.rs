@@ -54,7 +54,7 @@ impl Comparison {
     }
 
     /// `getValue()`.
-    pub fn get_value(&self) -> &Value {
+    pub const fn get_value(&self) -> &Value {
         &self.value
     }
 

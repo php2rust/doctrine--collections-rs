@@ -98,7 +98,7 @@ fn string_of(value: &PhpValue) -> Result<Vec<u8>, Thrown> {
 impl ClosureExpressionVisitor {
     /// `new ClosureExpressionVisitor($accessRawFieldValues)`; the argument
     /// is deprecated and a no-op.
-    pub fn new(access_raw_field_values: bool) -> Self {
+    pub const fn new(access_raw_field_values: bool) -> Self {
         Self {
             access_raw_field_values,
         }
@@ -337,7 +337,7 @@ fn require_object(object: &PhpValue, method: &str, line: u32) -> Result<(), Thro
 }
 
 /// `is_scalar($value)`.
-fn is_scalar(value: &PhpValue) -> bool {
+const fn is_scalar(value: &PhpValue) -> bool {
     matches!(
         value,
         PhpValue::Bool(_) | PhpValue::Int(_) | PhpValue::Float(_) | PhpValue::String(_)
