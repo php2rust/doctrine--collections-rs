@@ -19,7 +19,7 @@ they are not intended to be installed in an existing PHP application as
 package substitutes. Supported behavior is limited to each project's
 documented scope.
 
-An unofficial Rust port of [doctrine/collections](https://github.com/doctrine/collections), preserving the existing partial port and its tests. The upstream source revision and implemented scope are recorded in `parity/packages.tsv` and the [crate README](crates/php2rust-doctrine-collections/README.md).
+An unofficial Rust port of [doctrine/collections](https://github.com/doctrine/collections), preserving the existing partial port and its tests. The upstream source revision and implemented scope are recorded in `parity/packages.tsv` and the [port notes](docs/port.md).
 
 This project is not affiliated with or endorsed by the Doctrine Project. See `LICENSE` and `LICENSE-UPSTREAM` for the MIT licenses and copyright notices.
 

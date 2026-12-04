@@ -1,6 +1,6 @@
 <?php
 // Records doctrine/collections answers that its tests leave open, for
-// crates/php2rust-doctrine-collections/tests/collections_vectors.rs:
+// tests/collections_vectors.rs:
 // ArrayCollection's internal pointer under random call sequences,
 // ClosureExpressionVisitor's comparisons over PHP values, matching()'s
 // sorting and slicing, slice(), and the messages of the errors on the

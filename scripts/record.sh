@@ -6,7 +6,7 @@ cd "$root"
 export MSYS_NO_PATHCONV=1
 [[ -d upstream/doctrine/collections ]] || { echo "Fetch upstream first" >&2; exit 1; }
 mkdir -p oracle/out
-out=crates/php2rust-doctrine-collections/tests/data/doctrine_collections.json
+out=tests/data/doctrine_collections.json
 tmp=$(mktemp -p oracle/out)
 trap 'rm -f "$tmp"' EXIT
 docker compose -f oracle/compose.yaml run --rm -T php oracle/recorders/doctrine_collections.php > "$tmp"
