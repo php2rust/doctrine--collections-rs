@@ -14,11 +14,11 @@ use common::{
     TestObjectWithPrivatePropertyInParentClass, assert_equals, assert_thrown, bar_of,
     expect_deprecation, foo_of, usort,
 };
-use php_value::object::{ArrayIterator, StdClass};
-use php_value::{PhpArray, Value, php_array};
+use php_value::object::{ArrayIterator, Closure, StdClass};
+use php_value::{PhpArray, Thrown, Value, php_array};
 use php2rust_doctrine_collections::ExpressionBuilder;
 use php2rust_doctrine_collections::expr::{
-    ClosureExpressionVisitor, Comparison, CompositeExpression,
+    ClosureExpressionVisitor, Comparison, CompositeExpression, Walked,
 };
 
 use crate::common;
@@ -486,4 +486,18 @@ fn testArrayComparison() {
     let closure = visitor.walk_comparison(&builder.eq("foo", 42)).unwrap();
 
     assert!(closure(&Value::Array(php_array!["foo" => 42])).unwrap());
+}
+
+/// A `\Closure` that a `Value` node hands to `array_filter()`: its answer's
+/// truthiness, or what it throws.
+#[test]
+fn a_closure_as_the_callback_of_array_filter() {
+    let truthy = Walked::Value(Closure::object(|args| args[0].clone()));
+    assert!(truthy.accepts(&Value::Int(1)).unwrap());
+    assert!(!truthy.accepts(&Value::Int(0)).unwrap());
+
+    let exception = Thrown::new("Exception", "For test.", 0);
+    let thrown = exception.clone();
+    let throws = Walked::Value(Closure::throwing_object(move |_| Err(thrown.clone())));
+    assert_eq!(Err(exception), throws.accepts(&Value::Int(1)));
 }
