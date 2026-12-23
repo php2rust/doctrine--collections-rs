@@ -14,6 +14,7 @@ name = "integration"
 path = "tests/main.rs"
 
 [dependencies]
+php2rust-doctrine-deprecations = { workspace = true }
 php-value = { workspace = true }
 
 [dev-dependencies]
@@ -36,9 +37,10 @@ resolver = "3"
 # The DBAL and ORM ports pin the same URL and rev, so a build that uses
 # them together has one php2rust-value and php_value types match.
 [workspace.dependencies]
-php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "de8a1f2e478d2f7f24d404535b826650a0827d7f" }
+php2rust-doctrine-deprecations = { git = "https://github.com/php2rust/doctrine--deprecations-rs", rev = "4f1442ca18b8619989a8925be4fc1b0390840e46" }
+php-value = { package = "php2rust-value", git = "https://github.com/php2rust/compatibility-tools", rev = "caad50e90883b96b4ac9403567726f62843d1e16" }
 # Shared test helpers: recorded vectors (tests only), same rev as above.
-php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "de8a1f2e478d2f7f24d404535b826650a0827d7f" }
+php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "caad50e90883b96b4ac9403567726f62843d1e16" }
 # Lints for every member (`[lints] workspace = true`), the same rule set as
 # symfony-rs and php2rust/compatibility-tools, plus the Google Rust style
 # guide's lints (https://google.github.io/styleguide/rustguide.html) shared
