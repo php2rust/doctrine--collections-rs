@@ -89,9 +89,18 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 name = "php2rust-doctrine-collections"
 version = "0.1.0"
 dependencies = [
+ "php2rust-doctrine-deprecations",
  "php2rust-test-support",
  "php2rust-value",
  "serde_json",
+]
+
+[[package]]
+name = "php2rust-doctrine-deprecations"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/doctrine--deprecations-rs?rev=4f1442ca18b8619989a8925be4fc1b0390840e46#4f1442ca18b8619989a8925be4fc1b0390840e46"
+dependencies = [
+ "php2rust-value",
 ]
 
 [[package]]
