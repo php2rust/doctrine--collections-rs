@@ -498,6 +498,6 @@ fn a_closure_as_the_callback_of_array_filter() {
 
     let exception = Thrown::new("Exception", "For test.", 0);
     let thrown = exception.clone();
-    let throws = Walked::Value(Closure::throwing_object(move |_| Err(thrown.clone())));
-    assert_eq!(Err(exception), throws.accepts(&Value::Int(1)));
+    let failing = Walked::Value(Closure::throwing_object(move |_| Err(thrown.clone())));
+    assert_eq!(Err(exception), failing.accepts(&Value::Int(1)));
 }
