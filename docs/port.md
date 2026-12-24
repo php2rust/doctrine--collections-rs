@@ -46,7 +46,7 @@ without `Result` where it cannot fail. The example is the crate's doctest.
 | `AbstractLazyCollection`: `doInitialize()` once on first use, `isInitialized()`, the `LogicException` when it set no collection, every method delegated | `AbstractLazyCollection.php` | AbstractLazyCollectionTest (37), AbstractLazyArrayCollectionTest (25), over the `LazyArrayCollection` fixture |
 | `Criteria`: `create()`, `expr()`, the constructor, `where()`/`andWhere()`/`orWhere()` nesting, `getOrderings()` (as `\SortDirection`) and the deprecated `orderings()` (as `Order`), `orderBy()`, first and max results; the deprecated `accessRawFieldValues` arguments trigger `https://github.com/doctrine/collections/pull/486` | `Criteria.php`, `Order.php` | CriteriaTest (14) |
 | `Comparison`, `CompositeExpression` (its `RuntimeException`s), `Value`, `ExpressionVisitor` (`dispatch()`, `visit()`), `ExpressionBuilder` | `Expr/Comparison.php`, `Expr/CompositeExpression.php`, `Expr/Value.php`, `Expr/Expression.php`, `Expr/ExpressionVisitor.php`, `ExpressionBuilder.php` | ComparisonTest (1), CompositeExpressionTest (4), ValueTest (2), ExpressionBuilderTest (16 of 17) |
-| `ClosureExpressionVisitor`: `getObjectFieldValue()` (dotted paths, array keys, raw property values up the parent classes, its `RuntimeException` and `TypeError`), `sortByField()`, the closures of the twelve operators (`===`, PHP 8's `<`/`<=`/`>`/`>=`, `in_array()` strict for scalars, `str_contains()`/`str_starts_with()`/`str_ends_with()` on `(string)` values, `MEMBER_OF` over arrays and `\Traversable`s), `AND`/`OR`/`NOT` closures (objects only, as upstream types them), the unknown operator and composite messages | `Expr/ClosureExpressionVisitor.php` | ClosureExpressionVisitorTest (34); 6,395 recorded comparisons over 23 PHP values per side (and an `ArrayObject` for `MEMBER_OF`), 13 recorded field reads, 12 recorded composite calls |
+| `ClosureExpressionVisitor`: `getObjectFieldValue()` (dotted paths, array keys, raw property values up the parent classes, its `RuntimeException` and `TypeError`), `sortByField()`, the closures of the twelve operators (`===`, PHP 8's `<`/`<=`/`>`/`>=`, `in_array()` strict for scalars, `str_contains()`/`str_starts_with()`/`str_ends_with()` on `(string)` values, `MEMBER_OF` over arrays and `\Traversable`s), `AND`/`OR`/`NOT` closures (objects only, as upstream types them), the unknown operator and composite messages | `Expr/ClosureExpressionVisitor.php` | ClosureExpressionVisitorTest (34); 6,395 recorded comparisons over 23 PHP values per side (and an `ArrayObject` for `MEMBER_OF`), 13 recorded field reads, 12 recorded composite calls, 10 recorded calls with their warnings (a missing array key, an array as a string) |
 
 `reflection` is the part of PHP's Reflection API that
 `getObjectFieldValue()` uses: a class with non-public or hooked properties
@@ -64,41 +64,5 @@ Vectors: `scripts/record.sh collections` runs
 
 ## Differences
 
-- `PhpArray` has no internal pointer or internal layout. A new
-  collection's pointer is at its first element (PHP copies the pointer of
-  the array passed in). When the pointer is past the end and elements are
-  added, PHP's pointer may reach them or not depending on the array's
-  layout (packed or hash, holes); the port's reaches the first one added.
-  In the recorded sequences this changed 35 of 1,837 later answers; the
-  vector test does not compare the pointer from there until `first()`,
-  `last()` or `clear()`.
-- Sorting is a stable merge sort. For field values that compare
-  consistently it gives PHP's order; where two values are loosely equal
-  but not identical (`1` and `'1'`, `null` and `false`), `sortByField()`
-  answers `-1` both ways and the order depends on the algorithm's
-  comparisons, which are not PHP's `zend_sort()`. The vector test checks
-  the order for ints, floats, strings and numeric strings, and only the
-  elements for the mixed pools.
-- `TypeError` messages of user functions and closures
-  (`getObjectFieldValue()`, the composite closures) stop before PHP's `,
-  called in <file> on line <line>`.
-- `getObjectFieldValue()` reads an unregistered object's public
-  properties; it cannot see an uninitialized typed property (PHP throws
-  an `Error` for it, the port a `RuntimeException` that the field does
-  not exist) unless the class registers and says so.
-- A callable `Value` criteria that names a function or a class
-  (`'is_numeric'`, `['Class', 'method']`) is not resolved: the port gives
-  PHP's message for an unknown function or class.
-- Statically typed arguments: `andX()` with a non-`Expression`
-  (ExpressionBuilderTest `testInvalidAndXArgument`, n/a) and a string
-  among `CompositeExpression`'s children (a row of `testExceptions`'
-  provider) cannot be written. Orderings keep a numeric field name as a
-  string (PHP makes it an int key, which `matching()` then rejects).
-- `__toString()`'s handle is a process-wide counter, never reused (PHP
-  reuses freed object handles). `orderings()` is `#[deprecated]` where PHP
-  marks it `#[Deprecated]`.
-- `ArrayCollectionTest::testUnserializeEmptyArrayCollection` checks PHP's
-  `serialize()`/`unserialize()` of an extending class with
-  `__serialize()`/`__unserialize()`; the port serializes `toArray()` with
-  `php_value::serialize` and rebuilds a default `ArrayCollection` with
-  `set()`.
+The differences from PHP, with their reasons and tests, are in
+[differences.md](differences.md).

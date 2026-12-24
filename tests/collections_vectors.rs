@@ -12,14 +12,16 @@
 //!
 //! Upstream: none
 
+use php_value::error_handler::{self, Error};
 use php_value::vectors::{Outcome, decode, outcome};
 use php_value::{Key, PhpArray, Thrown, Value};
 use php2rust_doctrine_collections::expr::{self, ClosureExpressionVisitor, Comparison, Expression};
 use php2rust_doctrine_collections::{
-    ArrayCollection, Criteria, Direction, ExpressionBuilder, Order, SortDirection,
+    AbstractLazyCollection, ArrayCollection, Collection, Criteria, Direction, DoInitialize,
+    ExpressionBuilder, Order, ReadableCollection, Selectable, SortDirection,
 };
 use php2rust_test_support::exception::same_class;
-use serde_json::Value as Json;
+use serde_json::{Value as Json, json};
 
 fn data() -> &'static Json {
     php2rust_test_support::vectors!("doctrine_collections.json").unwrap()
@@ -154,6 +156,65 @@ fn comparisons() {
         }
     }
     assert!(count > 5000, "{count} comparisons");
+}
+
+/// The warnings of a missing array key and of an array as a string.
+#[test]
+fn warnings() {
+    let builder = ExpressionBuilder::new();
+    let visitor = ClosureExpressionVisitor::default();
+    for warning in data()["warnings"].as_array().unwrap() {
+        let (element, operand) = (value(&warning["element"]), value(&warning["value"]));
+        let field = warning["field"].as_str().unwrap();
+        let method = warning["method"].as_str().unwrap();
+        let comparison = match method {
+            "eq" => builder.eq(field, operand.clone()),
+            "in" => builder.r#in(field, operand.as_array().unwrap().clone()),
+            "contains" => builder.contains(field, operand.clone()),
+            "startsWith" => builder.starts_with(field, operand.clone()),
+            "endsWith" => builder.ends_with(field, operand.clone()),
+            other => panic!("unknown method {other}"),
+        };
+        let closure = visitor.walk_comparison(&comparison).unwrap();
+        let (actual, raised) = error_handler::collect(|| closure(&element).map(Value::Bool));
+        let context = format!("{element:?} {method} {field} {operand:?}");
+        check(&context, &warning["result"], &actual);
+        let raised: Vec<Json> = raised
+            .iter()
+            .map(|Error { level, message }| json!([level.constant(), message.to_string_lossy()]))
+            .collect();
+        assert_eq!(warning["raised"], Json::from(raised), "{context}");
+    }
+}
+
+/// `doInitialize()` that sets no collection.
+#[derive(Debug)]
+struct Forgetful;
+
+impl DoInitialize for Forgetful {
+    fn do_initialize(&mut self, _: &mut Option<Box<dyn Collection>>) -> Result<(), Thrown> {
+        Ok(())
+    }
+}
+
+#[test]
+fn a_lazy_collection_that_stays_uninitialized() {
+    let expected = &data()["uninitialized"];
+    let mut lazy = AbstractLazyCollection::new(Forgetful);
+    let count = |lazy: &mut AbstractLazyCollection<Forgetful>| {
+        lazy.count()
+            .map(|count| Value::Int(count.try_into().unwrap()))
+    };
+    let initialized = |lazy: &AbstractLazyCollection<Forgetful>| Value::Bool(lazy.is_initialized());
+
+    assert_eq!(value(&expected["before"]), initialized(&lazy));
+    check("first call", &expected["first call"], &count(&mut lazy));
+    assert_eq!(value(&expected["after"]), initialized(&lazy));
+    check("second call", &expected["second call"], &count(&mut lazy));
+    let removed = lazy.remove_element(&Value::Int(1)).map(Value::Bool);
+    check("another method", &expected["another method"], &removed);
+    let matched = lazy.matching(&Criteria::create()).map(|_| Value::Null);
+    check("matching", &expected["matching"], &matched);
 }
 
 #[test]
@@ -321,4 +382,21 @@ fn messages() {
         &messages["toString"],
         &Ok(Value::from(format!("{class}@<hash>"))),
     );
+}
+
+/// PHP makes the field name an int key, and `sortByField()` then throws a
+/// `TypeError` (docs/differences.md).
+#[test]
+fn a_numeric_field_name_sorts() {
+    let element = |rank: i64| {
+        let mut element = PhpArray::new();
+        element.insert("1", Value::Int(rank));
+        Value::Array(element)
+    };
+    let mut criteria = Criteria::create();
+    criteria.order_by([("1", Order::Ascending)]);
+    let sorted = ArrayCollection::new(PhpArray::list([element(2), element(1)]))
+        .matching(&criteria)
+        .unwrap();
+    assert_eq!(sorted.get_keys(), php_value::php_array![1, 0]);
 }
