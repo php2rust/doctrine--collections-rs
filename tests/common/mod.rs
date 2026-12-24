@@ -21,9 +21,9 @@ pub mod collection_test_case;
 use std::fmt;
 use std::sync::{Arc, Mutex};
 
-use php_value::{Key, PhpArray, PhpObject, Thrown, Value, vectors};
-use php2rust_doctrine_collections::reflection::{RawProperties, register_raw_properties};
-use php2rust_doctrine_collections::{
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value, vectors};
+use php2rs_doctrine_collections::reflection::{RawProperties, register_raw_properties};
+use php2rs_doctrine_collections::{
     AbstractLazyCollection, ArrayCollection, Collection, DoInitialize, deprecations,
 };
 

@@ -5,9 +5,9 @@
 //!
 //! Upstream: doctrine/collections tests/DerivedCollectionTest.php tests/DerivedArrayCollection.php
 
-use php_value::object::StdClass;
-use php_value::{PhpArray, Value};
-use php2rust_doctrine_collections::{ArrayCollection, ArrayCollectionClass, Criteria};
+use php2rs_compatibility_tools::value::object::StdClass;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_doctrine_collections::{ArrayCollection, ArrayCollectionClass, Criteria};
 
 /// `DerivedArrayCollection`: a constructor that takes a `stdClass`
 /// first, which `createFrom()` passes on.

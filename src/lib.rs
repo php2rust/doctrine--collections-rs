@@ -6,8 +6,8 @@
 //! what PHP throws is a `php_value::Thrown`.
 //!
 //! ```
-//! use php2rust_doctrine_collections::{ArrayCollection, Criteria, Order};
-//! use php_value::{Value, php_array};
+//! use php2rs_doctrine_collections::{ArrayCollection, Criteria, Order};
+//! use php2rs_compatibility_tools::value::{Value, php_array};
 //!
 //! let collection = ArrayCollection::new(php_array![
 //!     "a" => php_array!["name" => "b", "rank" => 2],

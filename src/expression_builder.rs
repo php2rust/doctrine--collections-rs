@@ -1,6 +1,6 @@
 //! Upstream: doctrine/collections src/ExpressionBuilder.php
 
-use php_value::{PhpArray, Thrown, Value as PhpValue};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value as PhpValue};
 
 use crate::expr::{Comparison, CompositeExpression, Expression, Value};
 

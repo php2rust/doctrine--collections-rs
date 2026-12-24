@@ -1,6 +1,6 @@
 //! Upstream: doctrine/collections src/Criteria.php
 
-use php_value::Thrown;
+use php2rs_compatibility_tools::value::Thrown;
 
 use crate::expr::{CompositeExpression, Expression};
 use crate::{ExpressionBuilder, Order, SortDirection, deprecations};

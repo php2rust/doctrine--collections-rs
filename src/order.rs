@@ -1,6 +1,6 @@
 //! Upstream: doctrine/collections src/Order.php
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 /// `Order`, a string-backed enum.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

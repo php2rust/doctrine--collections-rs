@@ -9,8 +9,8 @@ use common::{
     LazyArrayCollection, TestObjectPrivatePropertyOnly, assert_equals, collection_test_case, k,
     lazy_array_collection,
 };
-use php_value::{PhpArray, Value, ops, php_array};
-use php2rust_doctrine_collections::{Collection, Criteria, ReadableCollection, Selectable};
+use php2rs_compatibility_tools::value::{PhpArray, Value, ops, php_array};
+use php2rs_doctrine_collections::{Collection, Criteria, ReadableCollection, Selectable};
 
 use crate::common;
 

@@ -7,8 +7,8 @@
 
 #![allow(non_snake_case)]
 
-use php_value::{Value, numeric, ops, php_array};
-use php2rust_doctrine_collections::{Collection, Criteria};
+use php2rs_compatibility_tools::value::{Value, numeric, ops, php_array};
+use php2rs_doctrine_collections::{Collection, Criteria};
 
 use super::{TestObject, assert_equals, k};
 

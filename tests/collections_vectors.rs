@@ -12,15 +12,16 @@
 //!
 //! Upstream: none
 
-use php_value::error_handler::{self, Error};
-use php_value::vectors::{Outcome, decode, outcome};
-use php_value::{Key, PhpArray, Thrown, Value};
-use php2rust_doctrine_collections::expr::{self, ClosureExpressionVisitor, Comparison, Expression};
-use php2rust_doctrine_collections::{
+use php2rs_compatibility_tools::test_support::exception::same_class;
+use php2rs_compatibility_tools::value::error_handler::{self, Error};
+use php2rs_compatibility_tools::value::vectors::{Outcome, decode, outcome};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::{test_support as php2rust_test_support, value as php_value};
+use php2rs_doctrine_collections::expr::{self, ClosureExpressionVisitor, Comparison, Expression};
+use php2rs_doctrine_collections::{
     AbstractLazyCollection, ArrayCollection, Collection, Criteria, Direction, DoInitialize,
     ExpressionBuilder, Order, ReadableCollection, Selectable, SortDirection,
 };
-use php2rust_test_support::exception::same_class;
 use serde_json::{Value as Json, json};
 
 fn data() -> &'static Json {

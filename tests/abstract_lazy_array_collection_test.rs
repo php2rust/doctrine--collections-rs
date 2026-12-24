@@ -5,8 +5,8 @@
 //! Upstream: doctrine/collections tests/AbstractLazyArrayCollectionTest.php
 
 use common::{array_collection_test_case, lazy_array_collection};
-use php_value::{PhpArray, php_array};
-use php2rust_doctrine_collections::{Collection, ReadableCollection};
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
+use php2rs_doctrine_collections::{Collection, ReadableCollection};
 
 use crate::common;
 

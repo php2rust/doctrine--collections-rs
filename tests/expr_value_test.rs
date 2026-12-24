@@ -4,8 +4,8 @@
 //!
 //! Upstream: doctrine/collections tests/Expr/ValueTest.php
 
-use php_value::Value as PhpValue;
-use php2rust_doctrine_collections::expr::{
+use php2rs_compatibility_tools::value::Value as PhpValue;
+use php2rs_doctrine_collections::expr::{
     Comparison, CompositeExpression, ExpressionVisitor, Value,
 };
 

@@ -7,8 +7,8 @@ use std::fmt;
 )]
 use std::sync::Arc;
 
-use php_value::ops::{compare, to_string};
-use php_value::{Key, PhpArray, Thrown, Value as PhpValue, error_handler};
+use php2rs_compatibility_tools::value::ops::{compare, to_string};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value as PhpValue, error_handler};
 
 use super::{Comparison, CompositeExpression, ExpressionVisitor, Value};
 use crate::php::{array_filter_callback, in_array, iterator_to_array};

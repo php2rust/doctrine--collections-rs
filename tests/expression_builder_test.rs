@@ -4,9 +4,9 @@
 //!
 //! Upstream: doctrine/collections tests/ExpressionBuilderTest.php
 
-use php_value::php_array;
-use php2rust_doctrine_collections::ExpressionBuilder;
-use php2rust_doctrine_collections::expr::{Comparison, CompositeExpression};
+use php2rs_compatibility_tools::value::php_array;
+use php2rs_doctrine_collections::ExpressionBuilder;
+use php2rs_doctrine_collections::expr::{Comparison, CompositeExpression};
 
 /// `setUp()`.
 const fn set_up() -> ExpressionBuilder {
