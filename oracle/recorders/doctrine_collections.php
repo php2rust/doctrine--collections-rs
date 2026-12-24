@@ -125,6 +125,48 @@ namespace {
         $fields[] = [typed_value($object), $field, typed_call(static fn () => ClosureExpressionVisitor::getObjectFieldValue($object, $field))];
     }
 
+    // --- the errors that field reads and string comparisons raise ---------------
+    $warnings = [];
+    foreach ([
+        [['foo' => 1], 'eq', 'bar', null],
+        [['foo' => 1], 'eq', '1', null],
+        [['foo' => 1], 'eq', "b'a", null],
+        [['foo' => ['a' => 1]], 'eq', 'foo.b', 1],
+        [['foo' => 1], 'in', 'bar', [null]],
+        [['foo' => [1]], 'contains', 'foo', 'rra'],
+        [['foo' => 'an Array'], 'contains', 'foo', [1]],
+        [['foo' => [1]], 'startsWith', 'foo', 'Arr'],
+        [['foo' => [1]], 'endsWith', 'foo', [2]],
+        [['foo' => [1]], 'startsWith', 'bar', ''],
+    ] as [$element, $method, $field, $value]) {
+        $raised = [];
+        set_error_handler(static function (int $level, string $message) use (&$raised): bool {
+            $raised[] = [$level, $message];
+
+            return true;
+        });
+        $result = typed_call(static fn () => $visitor->walkComparison(Criteria::expr()->$method($field, $value))($element));
+        restore_error_handler();
+        $warnings[] = ['element' => typed_value($element), 'method' => $method, 'field' => $field, 'value' => typed_value($value), 'result' => $result, 'raised' => $raised];
+    }
+
+    // --- a lazy collection that does not initialize itself ----------------------
+    $lazy = new class extends Doctrine\Common\Collections\AbstractLazyCollection {
+        protected Doctrine\Common\Collections\Collection|null $collection = null;
+
+        protected function doInitialize(): void
+        {
+        }
+    };
+    $uninitialized = [
+        'before' => typed_value($lazy->isInitialized()),
+        'first call' => typed_call(static fn () => $lazy->count()),
+        'after' => typed_value($lazy->isInitialized()),
+        'second call' => typed_call(static fn () => $lazy->count()),
+        'another method' => typed_call(static fn () => $lazy->removeElement(1)),
+        'matching' => typed_call(static fn () => $lazy->matching(Criteria::create())),
+    ];
+
     // --- composite expressions over arrays and objects ------------------------
     $builder = Criteria::expr();
     $composites = [];
@@ -218,5 +260,7 @@ namespace {
         'sorts' => $sorts,
         'slices' => $slices,
         'messages' => $messages,
+        'warnings' => $warnings,
+        'uninitialized' => $uninitialized,
     ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), "\n";
 }

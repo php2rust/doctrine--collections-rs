@@ -1,0 +1,2 @@
+upstream file	upstream test	category	ledger reason	test declaration evidence
+tests/ExpressionBuilderTest.php	ExpressionBuilderTest::testInvalidAndXArgument	type_system	n/a: a TypeError for a non-Expression argument to andX(); Rust's types rule the call out	tests/ExpressionBuilderTest.php:40

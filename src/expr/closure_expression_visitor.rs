@@ -8,7 +8,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use php_value::ops::{compare, to_string};
-use php_value::{Key, Thrown, Value as PhpValue};
+use php_value::{Key, PhpArray, Thrown, Value as PhpValue, error_handler};
 
 use super::{Comparison, CompositeExpression, ExpressionVisitor, Value};
 use crate::php::{array_filter_callback, in_array, iterator_to_array};
@@ -117,7 +117,7 @@ impl ClosureExpressionVisitor {
             return Self::get_object_field_value(&object, sub_field);
         }
         match object {
-            PhpValue::Array(array) => Ok(array.get(&Key::from(field)).cloned().unwrap_or_default()),
+            PhpValue::Array(array) => array_element(array, &Key::from(field)),
             PhpValue::Object(o) => {
                 reflection::raw_property(o.as_ref(), field).unwrap_or_else(|| {
                     Err(runtime_exception(format!(
@@ -336,6 +336,19 @@ fn require_object(object: &PhpValue, method: &str, line: u32) -> Result<(), Thro
     ))
 }
 
+/// `$array[$key]`: null with PHP's warning for a key that is not there.
+fn array_element(array: &PhpArray, key: &Key) -> Result<PhpValue, Thrown> {
+    if let Some(value) = array.get(key) {
+        return Ok(value.clone());
+    }
+    let key = match key {
+        Key::Int(index) => index.to_string(),
+        Key::Str(name) => format!("\"{name}\""),
+    };
+    error_handler::warning(format!("Undefined array key {key}"))?;
+    Ok(PhpValue::Null)
+}
+
 /// `is_scalar($value)`.
 const fn is_scalar(value: &PhpValue) -> bool {
     matches!(
@@ -346,7 +359,7 @@ const fn is_scalar(value: &PhpValue) -> bool {
 
 /// The `$haystack` of `in_array()`: a `TypeError` for a value that is not
 /// an array.
-fn haystack(value: &PhpValue) -> Result<&php_value::PhpArray, Thrown> {
+fn haystack(value: &PhpValue) -> Result<&PhpArray, Thrown> {
     value.as_array().ok_or_else(|| {
         Thrown::new(
             "TypeError",
