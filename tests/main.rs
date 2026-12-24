@@ -27,3 +27,4 @@ mod expr_comparison_test;
 mod expr_composite_expression_test;
 mod expr_value_test;
 mod expression_builder_test;
+mod object_test;
