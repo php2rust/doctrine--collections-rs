@@ -40,6 +40,7 @@ mod criteria;
 pub mod deprecations;
 pub mod expr;
 mod expression_builder;
+pub mod object;
 mod order;
 mod php;
 mod readable_collection;
