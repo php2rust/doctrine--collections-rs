@@ -18,8 +18,8 @@
 use std::any::{Any, TypeId};
 use std::sync::{PoisonError, RwLock};
 
-use php_value::object::{ArrayIterator, ArrayObject, StdClass};
-use php_value::{Key, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject, StdClass};
+use php2rs_compatibility_tools::value::{Key, PhpObject, Thrown, Value};
 
 /// A class whose properties reflection reads (see the module docs).
 pub trait RawProperties: PhpObject {

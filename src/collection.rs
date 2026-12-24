@@ -1,6 +1,6 @@
 //! Upstream: doctrine/collections src/Collection.php
 
-use php_value::{Key, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Thrown, Value};
 
 use crate::ReadableCollection;
 

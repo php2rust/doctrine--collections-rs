@@ -14,10 +14,10 @@ use common::{
     TestObjectWithPrivatePropertyInParentClass, assert_equals, assert_thrown, bar_of,
     expect_deprecation, foo_of, usort,
 };
-use php_value::object::{ArrayIterator, StdClass};
-use php_value::{PhpArray, Value, php_array};
-use php2rust_doctrine_collections::ExpressionBuilder;
-use php2rust_doctrine_collections::expr::{
+use php2rs_compatibility_tools::value::object::{ArrayIterator, StdClass};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_doctrine_collections::ExpressionBuilder;
+use php2rs_doctrine_collections::expr::{
     ClosureExpressionVisitor, Comparison, CompositeExpression,
 };
 

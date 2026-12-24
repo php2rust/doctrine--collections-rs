@@ -7,9 +7,9 @@
 
 use std::{mem, slice};
 
-use php_value::compare::loose_equals;
-use php_value::object::Closure;
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 /// `$a === $b` (`$strict`) or `$a == $b`.
 fn matches(a: &Value, b: &Value, strict: bool) -> bool {

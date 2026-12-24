@@ -1,6 +1,6 @@
 //! Upstream: doctrine/collections src/Expr/Value.php
 
-use php_value::{PhpArray, PhpString, Value as PhpValue};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value as PhpValue};
 
 use super::ExpressionVisitor;
 

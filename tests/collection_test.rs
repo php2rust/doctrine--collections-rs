@@ -7,10 +7,10 @@
 use common::{
     TestObject, TestObjectPrivatePropertyOnly, assert_equals, collection_test_case, foo_of, k,
 };
-use php_value::object::Closure;
-use php_value::{Value, php_array};
-use php2rust_doctrine_collections::expr::Value as ValueExpression;
-use php2rust_doctrine_collections::{ArrayCollection, Collection, Criteria, Order, SortDirection};
+use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_doctrine_collections::expr::Value as ValueExpression;
+use php2rs_doctrine_collections::{ArrayCollection, Collection, Criteria, Order, SortDirection};
 
 use crate::common;
 
@@ -285,7 +285,7 @@ fn testMatchingOrderingMixedOrderTypes() {
     criteria.order_by([
         (
             "foo",
-            php2rust_doctrine_collections::Direction::from(Order::Ascending),
+            php2rs_doctrine_collections::Direction::from(Order::Ascending),
         ),
         ("bar", SortDirection::Descending.into()),
     ]);

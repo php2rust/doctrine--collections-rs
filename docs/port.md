@@ -1,13 +1,13 @@
 # Doctrine Collections
 
-Private workspace crate: a port of `doctrine/collections` 3.1.0
+A port of `doctrine/collections` 3.1.0
 (`7c2f25ed`), as installed by symfony/demo. MIT; Doctrine source and tests
 copyright the Doctrine Project. Unofficial, not affiliated with or
 endorsed by Doctrine.
 
 ```rust
-use php2rust_doctrine_collections::{ArrayCollection, Criteria, Order};
-use php_value::{Value, php_array};
+use php2rs_doctrine_collections::{ArrayCollection, Criteria, Order};
+use php2rs_compatibility_tools::value::{Value, php_array};
 
 let collection = ArrayCollection::new(php_array![
     "a" => php_array!["name" => "b", "rank" => 2],

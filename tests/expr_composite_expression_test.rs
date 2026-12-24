@@ -4,7 +4,7 @@
 //!
 //! Upstream: doctrine/collections tests/Expr/CompositeExpressionTest.php
 
-use php2rust_doctrine_collections::expr::{
+use php2rs_doctrine_collections::expr::{
     Comparison, CompositeExpression, Expression, ExpressionVisitor, Value,
 };
 

@@ -86,39 +86,37 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
-name = "php2rust-doctrine-collections"
+name = "php2rs-compatibility-tools"
 version = "0.1.0"
-dependencies = [
- "php2rust-doctrine-deprecations",
- "php2rust-test-support",
- "php2rust-value",
- "serde_json",
-]
-
-[[package]]
-name = "php2rust-doctrine-deprecations"
-version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--deprecations-rs?branch=main#5b9a3b2bc87e8aa643f86806aecd0212c48769c4"
-dependencies = [
- "php2rust-value",
-]
-
-[[package]]
-name = "php2rust-test-support"
-version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#b56c0644848c9854c04d5e368a50a6bd38d996cb"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "php2rust-value"
-version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#b56c0644848c9854c04d5e368a50a6bd38d996cb"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
 dependencies = [
  "getrandom",
  "jiff",
  "serde_json",
+]
+
+[[package]]
+name = "php2rs-doctrine-collections"
+version = "0.1.0+3.1.0"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-deprecations",
+ "serde_json",
+]
+
+[[package]]
+name = "php2rs-doctrine-deprecations"
+version = "0.1.0+1.1.6"
+source = "git+https://github.com/php2rust/doctrine--deprecations-rs?branch=main#52a2f7b882f98b55e991d106a16174c81a51c612"
+dependencies = [
+ "php2rs-compatibility-tools",
+]
+
+[[package]]
+name = "php2rust-doctrine-collections"
+version = "0.1.0"
+dependencies = [
+ "php2rs-doctrine-collections",
 ]
 
 [[package]]

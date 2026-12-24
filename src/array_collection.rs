@@ -3,7 +3,7 @@
 use std::fmt;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use crate::expr::{ClosureExpressionVisitor, ExpressionVisitor};
 use crate::php::{array_search, array_slice, in_array, stable_sort};

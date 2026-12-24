@@ -7,8 +7,8 @@
 
 #![allow(deprecated)]
 
-use php2rust_doctrine_collections::expr::{Comparison, CompositeExpression, Expression};
-use php2rust_doctrine_collections::{
+use php2rs_doctrine_collections::expr::{Comparison, CompositeExpression, Expression};
+use php2rs_doctrine_collections::{
     Criteria, Direction, ExpressionBuilder, Order, SortDirection, deprecations,
 };
 
