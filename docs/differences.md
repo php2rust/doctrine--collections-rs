@@ -1,7 +1,7 @@
 # Differences from PHP
 
 This is the complete list of the known differences between `php2rs-doctrine-collections` and
-`doctrine/collections` 3.1.0. Each one has its reason, and the test that fixes the behaviour
+`doctrine/collections` 3.1.1. Each one has its reason, and the test that fixes the behaviour
 of the port. "Types" in the last column means that the compiler enforces it.
 
 Review: tests and source compared with the PHP source on 2026-12-24
@@ -20,7 +20,7 @@ Review: tests and source compared with the PHP source on 2026-12-24
 | 9 | A `Value` criteria can name a function or a static method, such as `is_numeric`. | The port gives the `TypeError` of PHP for an unknown function or class. Use a closure. | Rust functions cannot be found by name. | `collections_vectors.rs::callable_criteria` |
 | 10 | `andX("foo")` gives a `TypeError`, and `new CompositeExpression("AND", ["foo"])` a `RuntimeException`. | Neither call can be written. | The Rust compiler checks the type. | Types |
 | 11 | A field name such as `"1"` in `orderBy()` becomes an `int` key, and `matching()` then gives a `TypeError`. | The name stays a string, and the sort works. | The orderings are a list of names, not a PHP array. | `collections_vectors.rs::a_numeric_field_name_sorts` |
-| 12 | `__toString()` ends with the object hash. PHP uses the number of a deleted object again. | The number is a counter, and is never used again. | Rust has no object numbers. | `collections_vectors.rs::messages` |
+| 12 | `__toString()` ends with the object id. PHP uses the number of a deleted object again. | The number is a counter, and is never used again. | Rust has no object numbers. | `collections_vectors.rs::messages` |
 | 13 | Optional arguments that are deprecated trigger a deprecation when they are given. | They are in separate methods, such as `Criteria::create_legacy()`. | Rust has no optional arguments. | `criteria_test.rs::testCreateLegacy` |
 | 14 | PHP serializes a collection object. | The program serializes `to_array()`, and builds the collection again. | `php_value::serialize` takes values, and a collection is not a `php_value` object. | `array_collection_test.rs::testUnserializeEmptyArrayCollection` |
 | 15 | An extending class overrides `createFrom()`. | `ArrayCollection<C>` holds the additional data in `C`, which each new collection gets as a clone. | Rust has no inheritance. | `derived_collection_test.rs::testDerivedClassCreation` |

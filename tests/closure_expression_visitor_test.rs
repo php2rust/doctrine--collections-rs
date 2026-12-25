@@ -1,5 +1,5 @@
 //! Port of tests/ClosureExpressionVisitorTest.php at doctrine/collections
-//! 7c2f25ed928553a3de389ccb99aa46c0eedb2d4d.
+//! 9cc6668eac8bea1b5f2f3d35e73b0e9370836d0c.
 //!
 //! Upstream: doctrine/collections tests/ClosureExpressionVisitorTest.php
 
@@ -394,6 +394,51 @@ fn testWalkNotCompositeExpression() {
 
     assert!(!closure(&TestObject::object(1)).unwrap());
     assert!(closure(&TestObject::object(0)).unwrap());
+}
+
+#[test]
+fn testWalkAndCompositeExpressionSupportsArrays() {
+    let (visitor, builder) = set_up();
+    let closure = visitor
+        .walk_composite_expression(
+            &builder
+                .and_x([builder.eq("foo", 1).into(), builder.eq("bar", 1).into()])
+                .unwrap(),
+        )
+        .unwrap();
+
+    assert!(closure(&php_array! { "foo" => 1, "bar" => 1 }.into()).unwrap());
+    assert!(!closure(&php_array! { "foo" => 1, "bar" => 0 }.into()).unwrap());
+    assert!(!closure(&php_array! { "foo" => 0, "bar" => 1 }.into()).unwrap());
+    assert!(!closure(&php_array! { "foo" => 0, "bar" => 0 }.into()).unwrap());
+}
+
+#[test]
+fn testWalkOrCompositeExpressionSupportsArrays() {
+    let (visitor, builder) = set_up();
+    let closure = visitor
+        .walk_composite_expression(
+            &builder
+                .or_x([builder.eq("foo", 1).into(), builder.eq("bar", 1).into()])
+                .unwrap(),
+        )
+        .unwrap();
+
+    assert!(closure(&php_array! { "foo" => 1, "bar" => 1 }.into()).unwrap());
+    assert!(closure(&php_array! { "foo" => 1, "bar" => 0 }.into()).unwrap());
+    assert!(closure(&php_array! { "foo" => 0, "bar" => 1 }.into()).unwrap());
+    assert!(!closure(&php_array! { "foo" => 0, "bar" => 0 }.into()).unwrap());
+}
+
+#[test]
+fn testWalkNotCompositeExpressionSupportsArrays() {
+    let (visitor, builder) = set_up();
+    let closure = visitor
+        .walk_composite_expression(&builder.not(builder.eq("foo", 1)).unwrap())
+        .unwrap();
+
+    assert!(!closure(&php_array! { "foo" => 1 }.into()).unwrap());
+    assert!(closure(&php_array! { "foo" => 0 }.into()).unwrap());
 }
 
 #[test]

@@ -1,7 +1,7 @@
 # Doctrine Collections
 
-A port of `doctrine/collections` 3.1.0
-(`7c2f25ed`), as installed by symfony/demo. MIT; Doctrine source and tests
+A port of `doctrine/collections` 3.1.1
+(`9cc6668e`), as installed by symfony/demo. MIT; Doctrine source and tests
 copyright the Doctrine Project. Unofficial, not affiliated with or
 endorsed by Doctrine.
 

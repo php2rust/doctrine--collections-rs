@@ -88,7 +88,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#835c496a48499ba805418c70cd3abb87efa3dda7"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#9c22f0b3fd234a56b0e730c5f63917718284b735"
 dependencies = [
  "getrandom",
  "jiff",
@@ -97,7 +97,7 @@ dependencies = [
 
 [[package]]
 name = "php2rs-doctrine-collections"
-version = "0.1.0+3.1.0"
+version = "0.1.0+3.1.1"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-deprecations",
@@ -107,7 +107,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-deprecations"
 version = "0.1.0+1.1.6"
-source = "git+https://github.com/php2rust/doctrine--deprecations-rs?branch=main#52a2f7b882f98b55e991d106a16174c81a51c612"
+source = "git+https://github.com/php2rust/doctrine--deprecations-rs?branch=main#ba7e8a2ae5eec7f3b43075db2b79b004d8aa6768"
 dependencies = [
  "php2rs-compatibility-tools",
 ]

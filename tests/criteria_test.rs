@@ -1,5 +1,5 @@
 //! Port of tests/CriteriaTest.php at doctrine/collections
-//! 7c2f25ed928553a3de389ccb99aa46c0eedb2d4d. `orderings()` is
+//! 9cc6668eac8bea1b5f2f3d35e73b0e9370836d0c. `orderings()` is
 //! deprecated (`#[Deprecated]`), as the tests that call it are marked
 //! `#[IgnoreDeprecations]`.
 //!

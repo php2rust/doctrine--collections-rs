@@ -375,13 +375,12 @@ fn messages() {
         &c.add(Value::Int(2)).map(|()| Value::Null),
     );
     let text = ArrayCollection::default().to_string();
-    let (class, hash) = text.split_once('@').unwrap();
-    assert_eq!(32, hash.len());
-    assert!(hash.bytes().all(|b| b.is_ascii_hexdigit()));
+    let (class, id) = text.split_once('@').unwrap();
+    assert!(id.parse::<u64>().is_ok(), "{text}");
     check(
         "toString",
         &messages["toString"],
-        &Ok(Value::from(format!("{class}@<hash>"))),
+        &Ok(Value::from(format!("{class}@<id>"))),
     );
 }
 
