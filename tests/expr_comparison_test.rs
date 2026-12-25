@@ -1,5 +1,5 @@
 //! Port of tests/Expr/ComparisonTest.php at doctrine/collections
-//! 7c2f25ed928553a3de389ccb99aa46c0eedb2d4d. The mocked visitor is a
+//! 9cc6668eac8bea1b5f2f3d35e73b0e9370836d0c. The mocked visitor is a
 //! visitor that records its calls.
 //!
 //! Upstream: doctrine/collections tests/Expr/ComparisonTest.php

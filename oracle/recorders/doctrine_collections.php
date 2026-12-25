@@ -248,7 +248,7 @@ namespace {
             $c = new ArrayCollection([PHP_INT_MAX => 1]);
             $c->add(2);
         }),
-        'toString' => typed_call(static fn () => preg_replace('/@[0-9a-f]{32}$/', '@<hash>', (string) new ArrayCollection())),
+        'toString' => typed_call(static fn () => preg_replace('/@\d+$/', '@<id>', (string) new ArrayCollection())),
     ];
 
     echo json_encode([

@@ -1,4 +1,4 @@
-//! Port of doctrine/collections 3.1.0: `ArrayCollection`, the
+//! Port of doctrine/collections 3.1.1: `ArrayCollection`, the
 //! `Collection` interfaces, `AbstractLazyCollection`, and `Criteria` with
 //! its expressions and the `ClosureExpressionVisitor` that applies them.
 //! Elements are PHP values (`php_value::Value`) under PHP array keys, in

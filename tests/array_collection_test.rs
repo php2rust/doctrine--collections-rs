@@ -1,6 +1,6 @@
 //! Port of tests/ArrayCollectionTest.php (with the ArrayCollectionTestCase
 //! tests it inherits) at doctrine/collections
-//! 7c2f25ed928553a3de389ccb99aa46c0eedb2d4d. Names and assertions are
+//! 9cc6668eac8bea1b5f2f3d35e73b0e9370836d0c. Names and assertions are
 //! PHPUnit's; the data providers are written in place.
 //!
 //! Upstream: doctrine/collections tests/ArrayCollectionTest.php

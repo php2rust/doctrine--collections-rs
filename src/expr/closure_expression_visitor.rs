@@ -259,8 +259,7 @@ impl ClosureExpressionVisitor {
 
     /// `walkCompositeExpression($expr)`: the children's closures joined by
     /// `AND`, `OR` or `NOT`; a `RuntimeException` for another type. The
-    /// joined closures take objects only (`object $object`): an array is
-    /// a `TypeError`.
+    /// joined closures take objects and arrays (`object|array $object`).
     pub fn walk_composite_expression(self, expr: &CompositeExpression) -> Result<Filter, Thrown> {
         let mut expression_list = Vec::new();
         for child in expr.get_expression_list() {
@@ -281,7 +280,7 @@ impl ClosureExpressionVisitor {
     )]
     fn and_expressions(expressions: Vec<Walked>) -> Filter {
         Arc::new(move |object| {
-            require_object(object, "andExpressions", 183)?;
+            require_object_or_array(object, "andExpressions", 183)?;
             for expression in &expressions {
                 if !expression.accepts(object)? {
                     return Ok(false);
@@ -297,7 +296,7 @@ impl ClosureExpressionVisitor {
     )]
     fn or_expressions(expressions: Vec<Walked>) -> Filter {
         Arc::new(move |object| {
-            require_object(object, "orExpressions", 196)?;
+            require_object_or_array(object, "orExpressions", 196)?;
             for expression in &expressions {
                 if expression.accepts(object)? {
                     return Ok(true);
@@ -313,7 +312,7 @@ impl ClosureExpressionVisitor {
     )]
     fn not_expression(expressions: Vec<Walked>) -> Filter {
         Arc::new(move |object| {
-            require_object(object, "notExpression", 209)?;
+            require_object_or_array(object, "notExpression", 209)?;
             match expressions.first() {
                 Some(expression) => Ok(!expression.accepts(object)?),
                 // CompositeExpression gives NOT exactly one child.
@@ -323,15 +322,15 @@ impl ClosureExpressionVisitor {
     }
 }
 
-/// The `object $object` parameter of a composite closure, declared at
-/// `line` of upstream's file in `method`.
-fn require_object(object: &PhpValue, method: &str, line: u32) -> Result<(), Thrown> {
-    if matches!(object, PhpValue::Object(_)) {
+/// The `object|array $object` parameter of a composite closure, declared
+/// at `line` of upstream's file in `method`.
+fn require_object_or_array(object: &PhpValue, method: &str, line: u32) -> Result<(), Thrown> {
+    if matches!(object, PhpValue::Object(_) | PhpValue::Array(_)) {
         return Ok(());
     }
     Err(object_type_error(
         &format!("{CLASS}::{{closure:{CLASS}::{method}():{line}}}"),
-        "object",
+        "object|array",
         object,
     ))
 }

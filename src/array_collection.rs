@@ -19,7 +19,7 @@ pub trait ArrayCollectionClass: Clone + fmt::Debug + Send + Sync + 'static {}
 
 impl ArrayCollectionClass for () {}
 
-/// Object handles for `spl_object_hash()`.
+/// Object handles for `spl_object_id()`.
 static HANDLES: AtomicU64 = AtomicU64::new(1);
 
 fn next_handle() -> u64 {
@@ -388,13 +388,12 @@ impl<C: ArrayCollectionClass> ArrayCollection<C> {
 }
 
 impl<C: ArrayCollectionClass> fmt::Display for ArrayCollection<C> {
-    /// `__toString()`: the class name, `@` and `spl_object_hash()` (32
-    /// hex digits: the object handle, then 16 zeros). Handles here are
-    /// never reused, where PHP reuses a freed one.
+    /// `__toString()`: the class name, `@` and `spl_object_id()`. Handles
+    /// here are never reused, where PHP reuses a freed one.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "Doctrine\\Common\\Collections\\ArrayCollection@{:016x}0000000000000000",
+            "Doctrine\\Common\\Collections\\ArrayCollection@{}",
             self.handle
         )
     }

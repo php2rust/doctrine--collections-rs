@@ -1,6 +1,6 @@
 //! Port of tests/DerivedCollectionTest.php (and its
 //! DerivedArrayCollection.php fixture) at doctrine/collections
-//! 7c2f25ed928553a3de389ccb99aa46c0eedb2d4d. The `assertInstanceOf`
+//! 9cc6668eac8bea1b5f2f3d35e73b0e9370836d0c. The `assertInstanceOf`
 //! checks are the result types.
 //!
 //! Upstream: doctrine/collections tests/DerivedCollectionTest.php tests/DerivedArrayCollection.php
