@@ -149,7 +149,7 @@ pub fn array_filter_callback(callback: &Value, element: &Value) -> Result<bool, 
         Value::Null => Ok(element.is_truthy()),
         Value::Object(object) => {
             if let Some(closure) = object.downcast_ref::<Closure>() {
-                return Ok(closure.call(slice::from_ref(element)).is_truthy());
+                return Ok(closure.call(slice::from_ref(element))?.is_truthy());
             }
             match object.call_method("__invoke", slice::from_ref(element)) {
                 Some(result) => Ok(result?.is_truthy()),

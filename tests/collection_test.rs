@@ -8,7 +8,7 @@ use common::{
     TestObject, TestObjectPrivatePropertyOnly, assert_equals, collection_test_case, foo_of, k,
 };
 use php2rs_compatibility_tools::value::object::Closure;
-use php2rs_compatibility_tools::value::{Value, php_array};
+use php2rs_compatibility_tools::value::{Thrown, Value, php_array};
 use php2rs_doctrine_collections::expr::Value as ValueExpression;
 use php2rs_doctrine_collections::{ArrayCollection, Collection, Criteria, Order, SortDirection};
 
@@ -209,6 +209,29 @@ fn testMatchingCallable() {
 
     assert_eq!(1, col.count());
     assert_eq!(2, collection.count());
+}
+
+/// An exception of the callable leaves `matching()`, as it leaves
+/// `array_filter()` in PHP.
+#[test]
+fn an_exception_of_the_callable_leaves_matching() {
+    let mut collection = ArrayCollection::default();
+    collection_test_case::fill_matching_fixture(&mut collection);
+
+    let result = collection.matching(&Criteria::new(
+        Some(
+            ValueExpression::new(Closure::throwing_object(|_| {
+                Err(Thrown::new("LogicException", "no", 0))
+            }))
+            .into(),
+        ),
+        None,
+        0,
+        None,
+    ));
+
+    let thrown = result.err().unwrap();
+    assert_eq!("LogicException", thrown.class);
 }
 
 #[test]
