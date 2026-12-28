@@ -164,7 +164,10 @@ impl Criteria {
     }
 
     /// `orderings()`: the orderings as `Order`s.
-    #[deprecated(note = "Use get_orderings() instead (doctrine/collections 3.1).")]
+    #[deprecated(
+        since = "3.1.0",
+        note = "Use get_orderings() instead (doctrine/collections 3.1)."
+    )]
     pub fn orderings(&self) -> Vec<(String, Order)> {
         self.orderings
             .iter()
