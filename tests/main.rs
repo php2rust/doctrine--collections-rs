@@ -18,6 +18,7 @@ mod common;
 mod abstract_lazy_array_collection_test;
 mod abstract_lazy_collection_test;
 mod array_collection_test;
+mod closure_errors_test;
 mod closure_expression_visitor_test;
 mod collection_test;
 mod collections_vectors;
