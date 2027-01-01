@@ -4,13 +4,13 @@
 //!
 //! [`MethodCall`] is a call of a `Collection` method by its name, as a
 //! template or a form makes it. The collection objects of the ORM and the
-//! ODM answer their calls with it too. The methods that take a closure
-//! (`filter()`, `map()`, `exists()`, ...) and `matching()` are not among
-//! them: Rust code calls those on the collection itself.
+//! ODM answer their calls with it too. `matching()` is not among them: Rust
+//! code calls it on the collection itself.
 //!
 //! Upstream: none
 
 use std::any::Any;
+use std::slice;
 #[expect(
     clippy::disallowed_types,
     reason = "a PHP object is shared by everything that holds it"
@@ -18,10 +18,11 @@ use std::any::Any;
 use std::sync::Arc;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+use php2rs_compatibility_tools::value::object::is_instance;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 
-use crate::{ArrayCollection, Collection};
+use crate::{ArrayCollection, Collection, ReadableCollection};
 
 /// `Doctrine\Common\Collections\ArrayCollection`.
 pub const ARRAY_COLLECTION: &str = "Doctrine\\Common\\Collections\\ArrayCollection";
@@ -38,14 +39,18 @@ const INTERFACES: [&str; 8] = [
 ];
 
 /// The names of the methods that a [`MethodCall`] can make.
-pub const METHODS: [&str; 20] = [
+pub const METHODS: [&str; 27] = [
     "add",
     "clear",
     "contains",
     "containsKey",
     "count",
     "current",
+    "exists",
+    "filter",
+    "findFirst",
     "first",
+    "forAll",
     "get",
     "getKeys",
     "getValues",
@@ -53,7 +58,10 @@ pub const METHODS: [&str; 20] = [
     "isEmpty",
     "key",
     "last",
+    "map",
     "next",
+    "partition",
+    "reduce",
     "remove",
     "removeElement",
     "set",
@@ -134,7 +142,14 @@ impl PhpObject for ArrayCollectionObject {
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let call = MethodCall::new(ARRAY_COLLECTION, name, arguments)?;
-        Some(call.and_then(|call| call.apply(&mut *self.lock())))
+        Some(call.and_then(|call| {
+            if call.runs_closure() {
+                // The closure can use this collection, so it is not locked.
+                let mut elements = self.lock().clone();
+                return call.apply(&mut elements);
+            }
+            call.apply(&mut *self.lock())
+        }))
     }
 
     fn php_count(&self) -> Option<Result<i64, Thrown>> {
@@ -216,6 +231,55 @@ pub fn optional_key(class: &str, offset: Option<&Value>) -> Result<Option<Key>, 
     }
 }
 
+/// The `Closure` argument of a method of `class`: PHP's `TypeError` for any
+/// other value.
+fn closure_argument(
+    class: &str,
+    method: &str,
+    parameter: &str,
+    argument: Value,
+) -> Result<Value, Thrown> {
+    if argument
+        .as_object()
+        .is_some_and(|object| is_instance(&**object, "Closure"))
+    {
+        return Ok(argument);
+    }
+    Err(Thrown::new(
+        "TypeError",
+        format!(
+            "{class}::{method}(): Argument #1 (${parameter}) must be of type Closure, {} given",
+            argument.value_name()
+        ),
+        0,
+    ))
+}
+
+/// The elements of a collection for a method that calls a closure. PHP runs
+/// the closure over a copy of the array, so the closure can use and change
+/// the collection, which is not locked then.
+fn copy(collection: &mut dyn Collection) -> Result<ArrayCollection, Thrown> {
+    collection.to_array().map(ArrayCollection::new)
+}
+
+/// The object of a collection that a method made.
+fn object(mut collection: Box<dyn Collection>) -> Result<Value, Thrown> {
+    collection.to_array().map(ArrayCollectionObject::value)
+}
+
+/// `$closure(...$arguments)`.
+fn run(closure: &Value, arguments: &[Value]) -> Result<Value, Thrown> {
+    closure
+        .as_object()
+        .and_then(|object| object.call_method("__invoke", arguments))
+        .unwrap_or_else(|| Err(Thrown::new("Error", "Value not callable", 0)))
+}
+
+/// Whether a closure gives a value that is true.
+fn holds(closure: &Value, arguments: &[Value]) -> Result<bool, Thrown> {
+    run(closure, arguments).map(|result| result.is_truthy())
+}
+
 /// `$collection->$name(...$arguments)`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum MethodCall {
@@ -231,8 +295,16 @@ pub enum MethodCall {
     Count,
     /// `current()`.
     Current,
+    /// `exists($p)`.
+    Exists(Value),
+    /// `filter($p)`.
+    Filter(Value),
+    /// `findFirst($p)`.
+    FindFirst(Value),
     /// `first()`.
     First,
+    /// `forAll($p)`.
+    ForAll(Value),
     /// `get($key)`.
     Get(Key),
     /// `getKeys()`.
@@ -247,8 +319,14 @@ pub enum MethodCall {
     Key,
     /// `last()`.
     Last,
+    /// `map($func)`.
+    Map(Value),
     /// `next()`.
     Next,
+    /// `partition($p)`.
+    Partition(Value),
+    /// `reduce($func, $initial)`.
+    Reduce(Value, Value),
     /// `remove($key)`.
     Remove(Key),
     /// `removeElement($element)`.
@@ -274,7 +352,8 @@ impl MethodCall {
             .find(|method| method.eq_ignore_ascii_case(name))?;
         let required = match name {
             "set" => 2,
-            "add" | "contains" | "containsKey" | "get" | "indexOf" | "remove" | "removeElement"
+            "add" | "contains" | "containsKey" | "exists" | "filter" | "findFirst" | "forAll"
+            | "get" | "indexOf" | "map" | "partition" | "reduce" | "remove" | "removeElement"
             | "slice" => 1,
             _ => 0,
         };
@@ -284,7 +363,7 @@ impl MethodCall {
                 format!(
                     "Too few arguments to function {class}::{name}(), {} passed and {} {required} expected",
                     arguments.len(),
-                    if name == "slice" {
+                    if matches!(name, "reduce" | "slice") {
                         "at least"
                     } else {
                         "exactly"
@@ -300,6 +379,7 @@ impl MethodCall {
             key @ (Value::Bool(_) | Value::Float(_)) => Ok(Key::Int(to_int(&key))),
             key => key_argument(class, name, &key),
         };
+        let closure = |parameter| closure_argument(class, name, parameter, argument(0));
         Some(Ok(match name {
             "add" => Self::Add(argument(0)),
             "clear" => Self::Clear,
@@ -307,7 +387,11 @@ impl MethodCall {
             "containsKey" => return Some(key().map(Self::ContainsKey)),
             "count" => Self::Count,
             "current" => Self::Current,
+            "exists" => return Some(closure("p").map(Self::Exists)),
+            "filter" => return Some(closure("p").map(Self::Filter)),
+            "findFirst" => return Some(closure("p").map(Self::FindFirst)),
             "first" => Self::First,
+            "forAll" => return Some(closure("p").map(Self::ForAll)),
             "get" => return Some(key().map(Self::Get)),
             "getKeys" => Self::GetKeys,
             "getValues" => Self::GetValues,
@@ -315,7 +399,12 @@ impl MethodCall {
             "isEmpty" => Self::IsEmpty,
             "key" => Self::Key,
             "last" => Self::Last,
+            "map" => return Some(closure("func").map(Self::Map)),
             "next" => Self::Next,
+            "partition" => return Some(closure("p").map(Self::Partition)),
+            "reduce" => {
+                return Some(closure("func").map(|func| Self::Reduce(func, argument(1))));
+            }
             "remove" => return Some(key().map(Self::Remove)),
             "removeElement" => Self::RemoveElement(argument(0)),
             "set" => return Some(key().map(|key| Self::Set(key, argument(1)))),
@@ -328,6 +417,20 @@ impl MethodCall {
             }
             _ => Self::ToArray,
         }))
+    }
+
+    /// Whether the method calls a closure of the caller.
+    const fn runs_closure(&self) -> bool {
+        matches!(
+            self,
+            Self::Exists(_)
+                | Self::Filter(_)
+                | Self::FindFirst(_)
+                | Self::ForAll(_)
+                | Self::Map(_)
+                | Self::Partition(_)
+                | Self::Reduce(..)
+        )
     }
 
     /// Makes the call on a collection.
@@ -350,7 +453,25 @@ impl MethodCall {
             Self::ContainsKey(key) => Value::Bool(collection.contains_key(&key)?),
             Self::Count => Value::Int(i64::try_from(collection.count()?).unwrap_or(i64::MAX)),
             Self::Current => collection.current()?,
+            Self::Exists(p) => {
+                Value::Bool(copy(collection)?.try_exists(&mut |key, element| {
+                    holds(&p, &[key.to_value(), element.clone()])
+                })?)
+            }
+            Self::Filter(p) => {
+                object(copy(collection)?.try_filter(&mut |element, key| {
+                    holds(&p, &[element.clone(), key.to_value()])
+                })?)?
+            }
+            Self::FindFirst(p) => copy(collection)?.try_find_first(&mut |key, element| {
+                holds(&p, &[key.to_value(), element.clone()])
+            })?,
             Self::First => collection.first()?,
+            Self::ForAll(p) => {
+                Value::Bool(copy(collection)?.try_for_all(&mut |key, element| {
+                    holds(&p, &[key.to_value(), element.clone()])
+                })?)
+            }
             Self::Get(key) => collection.get(&key)?,
             Self::GetKeys => Value::Array(collection.get_keys()?),
             Self::GetValues => Value::Array(collection.get_values()?),
@@ -361,7 +482,20 @@ impl MethodCall {
             Self::IsEmpty => Value::Bool(collection.is_empty()?),
             Self::Key => key_value(collection.key()?).unwrap_or(Value::Null),
             Self::Last => collection.last()?,
+            Self::Map(func) => object(
+                copy(collection)?.try_map(&mut |element| run(&func, slice::from_ref(element)))?,
+            )?,
             Self::Next => collection.next()?,
+            Self::Partition(p) => {
+                let (matches, others) = copy(collection)?.try_partition(&mut |key, element| {
+                    holds(&p, &[key.to_value(), element.clone()])
+                })?;
+                PhpArray::list([object(matches)?, object(others)?]).into()
+            }
+            Self::Reduce(func, initial) => copy(collection)?.try_reduce(
+                &mut |carry, element| run(&func, &[carry, element.clone()]),
+                initial,
+            )?,
             Self::Remove(key) => collection.remove(&key)?,
             Self::RemoveElement(element) => Value::Bool(collection.remove_element(&element)?),
             Self::Set(key, value) => {
