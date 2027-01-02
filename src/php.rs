@@ -1,4 +1,4 @@
-//! The PHP array functions the package calls, on `php_value` arrays:
+//! The PHP array functions the package calls, on PHP arrays:
 //! `in_array()`, `array_search()`, `array_slice()` with preserved keys,
 //! the stable sort under `uasort()`/`usort()`, `iterator_to_array()`, and
 //! calling a value as `array_filter()`'s callback.

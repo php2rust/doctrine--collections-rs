@@ -65,7 +65,7 @@ pub struct Criteria {
 }
 
 impl Criteria {
-    /// `Criteria::create()`.
+    /// `Criteria::create()`: criteria that match all elements.
     pub fn create() -> Self {
         Self::new(None, None, 0, None)
     }

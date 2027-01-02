@@ -4,7 +4,7 @@
 //! and `ReflectionProperty::getRawValue()`, which reads a property of any
 //! visibility without running its `get` hook.
 //!
-//! `php_value::PhpObject` lists public properties only, so a class whose
+//! `PhpObject` lists public properties only, so a class whose
 //! non-public (or hooked) properties must be readable registers here, once,
 //! with [`register_raw_properties`]. An object of a class that is not
 //! registered is read through [`PhpObject::properties`]: its public
