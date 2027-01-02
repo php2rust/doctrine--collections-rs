@@ -20,12 +20,34 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::object::is_instance;
 use php2rs_compatibility_tools::value::ops::to_int;
+use php2rs_compatibility_tools::value::serialize::declare_class;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 
 use crate::{ArrayCollection, Collection, ReadableCollection};
 
 /// `Doctrine\Common\Collections\ArrayCollection`.
 pub const ARRAY_COLLECTION: &str = "Doctrine\\Common\\Collections\\ArrayCollection";
+
+/// The name of the private property `$elements` in serialized data.
+const ELEMENTS: &str = "\0Doctrine\\Common\\Collections\\ArrayCollection\0elements";
+
+/// Lets each `unserialize()` that allows all classes make an
+/// `ArrayCollection`, as PHP's autoloader does: for example for the user
+/// that the Security component keeps in the session.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the type of a constructor in the class table"
+)]
+pub fn declare_unserialize() {
+    let make = |properties: PhpArray| {
+        let elements = match properties.get(&Key::from(ELEMENTS)) {
+            Some(Value::Array(elements)) => elements.clone(),
+            _ => PhpArray::new(),
+        };
+        Ok(ArrayCollectionObject::new(elements) as Object)
+    };
+    declare_class(ARRAY_COLLECTION, Arc::new(make));
+}
 
 const INTERFACES: [&str; 8] = [
     ARRAY_COLLECTION,
@@ -128,6 +150,13 @@ impl PhpObject for ArrayCollectionObject {
 
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    /// `serialize()` writes the private property `$elements`.
+    fn magic_serialize(&self) -> Option<PhpArray> {
+        let mut properties = PhpArray::new();
+        properties.insert(ELEMENTS, Value::Array(self.lock().to_array()));
+        Some(properties)
     }
 
     fn instance_of(&self, class: &str) -> bool {

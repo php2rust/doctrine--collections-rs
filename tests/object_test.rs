@@ -2,9 +2,13 @@
 //!
 //! Upstream: none
 
+use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, ops, php_array};
-use php2rs_doctrine_collections::object::{ArrayCollectionObject, METHODS, MethodCall};
+use php2rs_doctrine_collections::object::{
+    ArrayCollectionObject, METHODS, MethodCall, declare_unserialize,
+};
 
 fn call(collection: &Value, name: &str, arguments: &[Value]) -> Value {
     let object = collection.as_object().unwrap();
@@ -184,4 +188,27 @@ fn errors_of_the_closures() {
             (&*error.class, &*error.message.to_string())
         );
     }
+}
+
+/// `serialize()` and `unserialize()` of a collection, as PHP 8.5 writes it.
+#[test]
+fn serialized_data() {
+    let collection = ArrayCollectionObject::value(php_array!["a" => 1, 0 => "two"]);
+    let data = serialize(&collection);
+    assert_eq!(
+        data.to_string().replace('\0', "~"),
+        r#"O:43:"Doctrine\Common\Collections\ArrayCollection":1:{s:53:"~Doctrine\Common\Collections\ArrayCollection~elements";a:2:{s:1:"a";i:1;i:0;s:3:"two";}}"#
+    );
+
+    declare_unserialize();
+    let (classes, constants) = (Classes::new(), Registry::default());
+    let value = Unserializer::new(&classes, &constants)
+        .allow_all()
+        .unserialize(data.as_bytes())
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        call(&value, "toArray", &[]),
+        Value::from(php_array!["a" => 1, 0 => "two"])
+    );
 }
