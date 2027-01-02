@@ -3,7 +3,7 @@
 //!
 //! Upstream: none
 
-/// `\SortDirection`.
+/// `\SortDirection`: the order of PHP 8.6's sort functions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SortDirection {
     /// `SortDirection::Ascending`.

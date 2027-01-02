@@ -1,9 +1,14 @@
-//! Port of doctrine/collections 3.1.1: `ArrayCollection`, the
-//! `Collection` interfaces, `AbstractLazyCollection`, and `Criteria` with
-//! its expressions and the `ClosureExpressionVisitor` that applies them.
-//! Elements are PHP values (`php_value::Value`) under PHP array keys, in
-//! PHP's order; PHP closures are Rust closures over those values, and
-//! what PHP throws is a `php_value::Thrown`.
+//! An unofficial Rust port of
+//! [doctrine/collections](https://github.com/doctrine/collections) 3.1.1:
+//! collections of PHP values with filters, and criteria that select and sort
+//! their elements.
+//!
+//! The elements are PHP values ([`Value`]) with PHP array keys, in the order of
+//! PHP. A PHP closure is a Rust closure over those values, and a PHP exception is
+//! a [`Thrown`].
+//!
+//! [`Value`]: php2rs_compatibility_tools::value::Value
+//! [`Thrown`]: php2rs_compatibility_tools::value::Thrown
 //!
 //! ```
 //! use php2rs_doctrine_collections::{ArrayCollection, Criteria, Order};
@@ -28,6 +33,10 @@
 //!     Value::Array(php_array!["name" => "a", "rank" => 1])
 //! );
 //! ```
+//!
+//! The [list of differences from PHP][differences] is in the repository.
+//!
+//! [differences]: https://github.com/php2rust/doctrine--collections-rs/blob/main/docs/differences.md
 //!
 //! Upstream: none
 

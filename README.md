@@ -4,7 +4,27 @@
 
 _php2rust is an independent project. It is not affiliated with, or endorsed by, the authors of the original PHP software._
 
-# doctrine--collections-rs
+# php2rs-doctrine-collections
+
+An unofficial Rust port of
+[doctrine/collections](https://github.com/doctrine/collections) 3.1.1:
+collections of PHP values with filters, and criteria that select and sort
+their elements.
+
+[Documentation](https://docs.rs/php2rs-doctrine-collections) ·
+[Source](https://github.com/php2rust/doctrine--collections-rs) ·
+[Original PHP package](https://github.com/doctrine/collections)
+
+```toml
+[dependencies]
+php2rs-doctrine-collections = "0.1.0"
+```
+
+- [What is ported, with an example](docs/port.md)
+- [The differences from PHP](docs/differences.md)
+
+Not affiliated with or endorsed by the Doctrine Project. See LICENSE and
+LICENSE-UPSTREAM for the MIT licenses and copyright notices.
 
 ## Purpose
 
@@ -20,10 +40,6 @@ packages.** They provide building blocks for converting applications to Rust;
 they are not intended to be installed in an existing PHP application as
 package substitutes. Supported behavior is limited to each project's
 documented scope.
-
-An unofficial Rust port of [doctrine/collections](https://github.com/doctrine/collections), preserving the existing partial port and its tests. The upstream source revision and implemented scope are recorded in `parity/packages.tsv` and the [port notes](docs/port.md).
-
-This project is not affiliated with or endorsed by the Doctrine Project. See `LICENSE` and `LICENSE-UPSTREAM` for the MIT licenses and copyright notices.
 
 ## Checks
 
